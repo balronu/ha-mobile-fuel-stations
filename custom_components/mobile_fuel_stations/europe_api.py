@@ -1,0 +1,65 @@
+"""Read-only, admin-only preview. Never sends a vehicle position to a feed."""
+
+from importlib.util import find_spec
+from time import time
+
+import voluptuous as vol
+from homeassistant.components import websocket_api as ws
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+from .const import DOMAIN
+
+
+def register(hass):
+    ws.async_register_command(hass, search)
+
+
+@ws.websocket_command({
+    vol.Required("type"): "mobile_fuel_stations/europe",
+    vol.Required("location"): vol.Match(r"^(device_tracker|zone|person)\.[a-z0-9_]+$"),
+    vol.Required("grade"): vol.In(["B7", "E10", "E5"]),
+    vol.Optional("radius", default=15): vol.All(int, vol.Range(min=1, max=25)),
+    vol.Optional("county", default=""): vol.Match(r"^[a-z0-9-]{0,40}$"),
+    vol.Optional("providers"): [str],
+})
+@ws.async_response
+async def search(hass, connection, msg):
+    if not connection.user.is_admin:
+        connection.send_error(msg["id"], "unauthorized", "Administrator erforderlich")
+        return
+    if find_spec(__package__ + ".europe") is None:
+        connection.send_error(msg["id"], "missing_pack", "Europa-Datenmodul fehlt")
+        return
+    from .europe.market import EuropeanMarket
+    from .europe.providers.catalog import DEFAULT_PROVIDERS, PROVIDERS
+    from .europe.local import offers
+
+    entity = msg["location"]
+    if hass.states.get(entity) is None:
+        connection.send_error(msg["id"], "missing_location", "Standort fehlt")
+        return
+    selected = set(msg.get("providers", DEFAULT_PROVIDERS)) & set(DEFAULT_PROVIDERS)
+    # German prices come exclusively from the existing vehicle searches.
+    options = {"providers": sorted(selected), "preview_radius": msg["radius"],
+               "ro_county": msg["county"]}
+    grade = msg["grade"]
+    market = EuropeanMarket(hass, async_get_clientsession(hass), options,
+                            {"preview": (grade, entity)})
+    now = time()
+    entries = hass.config_entries.async_entries(DOMAIN)
+    try:
+        await market.refresh(now, local_quotes={"preview": offers(entries, grade, now)})
+        view = market.view()
+    except Exception:
+        connection.send_error(msg["id"], "market_error", "Europa-Abfrage fehlgeschlagen")
+        return
+    profile = view["profiles"]["preview"]
+    countries = profile["countries"]
+    connection.send_result(msg["id"], {
+        "valid": profile["valid_location"], "countries": countries,
+        "rows": profile["rows"], "generated": view["generated"],
+        "references": [r for r in view["references"] if r["country"] in countries],
+        "sources": {k: v["status"] for k, v in view["providers"].items()
+                    if (k in selected and PROVIDERS[k].countries.intersection(countries)
+                    and k != "de_tk") or k == "de_local"},
+    })

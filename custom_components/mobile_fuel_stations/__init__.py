@@ -136,11 +136,16 @@ def _provider_modes_from_data(data: dict, mode: object) -> list[str]:
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Set up the integration-wide frontend path once per HA instance."""
     domain_data = hass.data.setdefault(DOMAIN, {})
+    if not domain_data.get("europe_registered"):
+        from .europe_api import register
+        register(hass)
+        domain_data["europe_registered"] = True
     if not domain_data.get("frontend_registered"):
         await hass.http.async_register_static_paths(
             [StaticPathConfig(f"/{DOMAIN}", str(_FRONTEND_DIR), False)]
         )
         add_extra_js_url(hass, FRONTEND_URL)
+        add_extra_js_url(hass, f"/{DOMAIN}/europe-card.js?v=1.0.0a1")
         domain_data["frontend_registered"] = True
     if not domain_data.get("oauth_registered"):
         async_register_oauth(hass)
