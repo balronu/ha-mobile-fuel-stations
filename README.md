@@ -24,6 +24,8 @@ Die Marketplace-Version [v0.8.10](https://github.com/balronu/ha-mobile-fuel-stat
 
 **Warum NaKordoni im Entwicklungszweig entfällt.** Länderfreigaben und Abrufkontingente hingen vom jeweiligen Konto ab. Gerade bei mehreren Fahrzeugen erschwerten die zusätzliche Anmeldung und Quotenverwaltung die automatische Suche auf Reisen. Der [Entwicklungszweig 1.0](https://github.com/balronu/ha-mobile-fuel-stations/tree/dev/europe-1.0) wählt die Quellen anhand aller Länder im Suchradius. Das API-Key-Feld für NaKordoni, die OAuth-Anmeldung, der Ersatzabruf und drei Kontosensoren je aktiviertem Profil entfallen. Die Abdeckung variiert je Land. Die Änderung ist unabhängig von der Preisumstellung bei Petromap.
 
+Die [gemeinsame SmartCamper-Karte](https://github.com/balronu/ha-mobile-fuel-stations/tree/dev/europe-1.0#gemeinsame-karte-mit-smartcamper) bündelt die mobile Tankstellenliste, Prognosen und den Europa-Vergleich. Sie benötigt zusätzlich den separat installierten SmartCamper Tankassistenten 2.0.0 und gehört zum Entwicklungszweig. Das stabile Paket v0.8.10 bleibt unverändert.
+
 Sichere vor einem Test des Entwicklungszweigs die Home-Assistant-Konfiguration. Die Migration entfernt lokale NaKordoni-Zugangsdaten aus Mobile Fuel Stations. Das externe Konto bleibt bestehen. Prüfe eigene Karten und Automationen auf Verweise zu den entfallenden Kontosensoren.
 
 ### Auf einen Blick

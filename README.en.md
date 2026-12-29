@@ -24,6 +24,8 @@ The Marketplace release [v0.8.10](https://github.com/balronu/ha-mobile-fuel-stat
 
 **Why the development branch retires NaKordoni.** Market permissions and request quotas varied by account. Managing sign-in and quotas separately for every mobile profile made automatic travel searches harder to predict. The [1.0 development branch](https://github.com/balronu/ha-mobile-fuel-stations/tree/dev/europe-1.0) selects sources by the countries intersecting the search radius. It removes the NaKordoni key field, OAuth login, fallback and three account sensors per enabled profile. Coverage varies by country. This project decision is separate from Petromap pricing.
 
+The [combined SmartCamper card](https://github.com/balronu/ha-mobile-fuel-stations/tree/dev/europe-1.0#combined-smartcamper-card) groups nearby stations, forecasts and European comparisons. It requires a separate SmartCamper Fuel 2.0.0 installation and is available on the development branch. The stable v0.8.10 package is unchanged.
+
 Back up your Home Assistant configuration before trying the development branch. Migration removes local NaKordoni credentials from Mobile Fuel Stations. The external account remains unchanged. Review dashboard and automation references to the retired account sensors.
 
 ### At a glance
