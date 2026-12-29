@@ -74,7 +74,7 @@ def sort_stations(stations: list[Station], limit: int, *, mode: str = "price", f
 def nearest_station(stations: list[Station]) -> Station | None:
     """Return the nearest non-closed station with a valid distance.
 
-    Providers such as Nakordoni may not expose opening status.  ``None`` means
+    Some providers may not expose opening status.  ``None`` means
     unknown, not closed, so those stations remain eligible for a distance-based
     highlight while the frontend still omits a made-up open/closed label.
     """

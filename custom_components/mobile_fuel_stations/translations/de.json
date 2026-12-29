@@ -3,9 +3,8 @@
     "step": {
       "user": {
         "title": "Mobile Tankstellen",
-        "description": "Anbieter und Tankstellensuche konfigurieren.",
+        "description": "Die Quelle folgt dem Suchradius. Bei aktivem Tankerkönig mit Schlüssel wird die Position für Deutschland übermittelt. Leer lassen, um den bisherigen Schlüssel zu behalten.",
         "data": {
-          "provider_modes": "Datenanbieter",
           "location_entity": "Standort des Fahrzeugs",
           "radius": "Suchradius (km)",
           "fuel_type": "Kraftstoffarten",
@@ -17,10 +16,11 @@
           "cooldown": "Bewegungs-Cooldown (Minuten)",
           "adaptive_updates": "Adaptive GPS-Aktualisierung aktivieren",
           "sort_mode": "Sortierung",
-          "sort_fuel": "Kraftstoff für Preissortierung"
+          "sort_fuel": "Kraftstoff für Preissortierung",
+          "tankerkoenig_api_key": "Tankerkönig API-Key (optional)",
+          "enable_de": "Tankerkönig in Deutschland verwenden"
         },
         "data_description": {
-          "provider_modes": "Einen oder mehrere Anbieter für die automatische Auswahl festlegen.",
           "location_entity": "Entity mit dem Standort des Fahrzeugs.",
           "radius": "Tankstellen innerhalb dieses Radius um den Fahrzeugstandort suchen.",
           "station_count": "Anzahl der Tankstellen, die als Sensoren bereitgestellt werden.",
@@ -32,42 +32,21 @@
           "sort_mode": "Reihenfolge der angezeigten Tankstellen.",
           "sort_fuel": "Kraftstoffart für die Preissortierung."
         }
-      },
-      "sorting": {"title": "Sortierung", "description": "Reihenfolge und Kraftstoff für die Preissortierung auswählen.", "data": {"sort_mode": "Sortierung", "sort_fuel": "Kraftstoff für Preissortierung"}},
-      "tankerkoenig_credentials": {"title": "Tankerkönig-Zugangsdaten", "description": "Tankerkönig-API-Key eingeben."},
-      "petromap_credentials": {"title": "Petromap-Zugangsdaten", "description": "Petromap-API-Key eingeben."},
-      "nakordoni_credentials": {"title": "Nakordoni-Zugangsdaten", "description": "Automatisch per OAuth2 verbinden oder einen Nakordoni-API-Key eingeben.", "data": {"nakordoni_auth_method": "Nakordoni-Anmeldemethode", "nakordoni_api_key": "Nakordoni-API-Key"}},
-      "auto_credentials": {"title": "Zugangsdaten im Auto-Modus", "description": "Beide Provider-Zugangsdaten eingeben."},
-      "provider_privacy": {"title": "Datenschutz der Anbieter", "description": "Ausgewählte Anbieter können Standort, Radius und Kraftstoffarten erhalten."},
-      "petromap_privacy": {"title": "Petromap-Datenschutz", "description": "Standortkoordinaten, Radius und Kraftstoffarten können an Petromap übertragen werden."},
-      "nakordoni_privacy": {"title": "Nakordoni-Datenschutz", "description": "Standortkoordinaten, Radius und Kraftstoffarten können an Nakordoni übertragen werden. Keine Geräte-ID wird übertragen."},
-      "auto_privacy": {"title": "Datenschutz im Auto-Modus", "description": "Petromap kann im Auto-Modus verwendet werden."},
-      "reauth_confirm": {"title": "Petromap erneut authentifizieren", "description": "Neuen Petromap-API-Key eingeben."},
-      "reauth_auto_confirm": {"title": "Auto-Petromap erneut authentifizieren", "description": "Neuen Petromap-API-Key eingeben."},
-      "reauth_nakordoni_confirm": {"title": "Nakordoni erneut authentifizieren", "description": "Neuen Nakordoni-API-Key eingeben."}
+      }
     },
     "error": {
-      "api_key_required": "Bitte einen API-Key eingeben.",
-      "credential_conflict": "Bitte neuen Schlüssel eingeben oder Entfernen auswählen, nicht beides.",
-      "provider_required": "Bitte mindestens einen Datenanbieter auswählen.",
-      "invalid_location": "Die Entity liefert keine gültigen Latitude-/Longitude-Werte.",
-      "invalid_auth": "Der API-Key ist ungültig oder abgelaufen.",
-      "permission_error": "Der API-Key hat keine Berechtigung für diesen Anbieter.",
-      "rate_limited": "Das Anbieter-Limit wurde erreicht.",
-      "budget_exhausted": "Das Anbieter-Guthaben ist erschöpft.",
-      "cannot_connect": "Der Anbieter ist nicht erreichbar.",
-      "provider_disabled": "Dieser Anbieter ist in dieser Version nicht aktiviert.",
-      "unknown": "Unerwartete Provider-Antwort."
+      "invalid_fuel": "Kraftstoff auswählen"
+    },
+    "abort": {
+      "already_configured": "Bereits eingerichtet"
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Optionen Mobile Tankstellen",
-        "description": "{provider_mode_status}\n{provider_status}",
+        "description": "Die Quelle folgt dem Suchradius. Bei aktivem Tankerkönig mit Schlüssel wird die Position für Deutschland übermittelt. Leer lassen, um den bisherigen Schlüssel zu behalten.",
         "data": {
-          "provider_modes": "Datenanbieter",
-          "manage_credentials": "Zugangsdaten verwalten",
           "location_entity": "Standort des Fahrzeugs",
           "radius": "Suchradius (km)",
           "fuel_type": "Kraftstoffarten",
@@ -79,10 +58,11 @@
           "cooldown": "Bewegungs-Cooldown (Minuten)",
           "adaptive_updates": "Adaptive GPS-Aktualisierung aktivieren",
           "sort_mode": "Sortierung",
-          "sort_fuel": "Kraftstoff für Preissortierung"
+          "sort_fuel": "Kraftstoff für Preissortierung",
+          "tankerkoenig_api_key": "Tankerkönig API-Key (optional)",
+          "enable_de": "Tankerkönig in Deutschland verwenden"
         },
         "data_description": {
-          "provider_modes": "Einen oder mehrere Anbieter für die automatische Auswahl festlegen.",
           "location_entity": "Entity mit dem Standort des Fahrzeugs.",
           "radius": "Tankstellen innerhalb dieses Radius um den Fahrzeugstandort suchen.",
           "station_count": "Anzahl der Tankstellen, die als Sensoren bereitgestellt werden.",
@@ -94,20 +74,45 @@
           "sort_mode": "Reihenfolge der angezeigten Tankstellen.",
           "sort_fuel": "Kraftstoffart für die Preissortierung."
         }
-      },
-      "sorting": {"title": "Sortierung", "description": "Reihenfolge und Kraftstoff für die Preissortierung auswählen.", "data": {"sort_mode": "Sortierung", "sort_fuel": "Kraftstoff für Preissortierung"}},
-      "options_petromap_privacy": {"title": "Petromap-Datenschutz", "description": "Standortkoordinaten, Radius und Kraftstoffarten können an Petromap übertragen werden."},
-      "options_nakordoni_privacy": {"title": "Nakordoni-Datenschutz", "description": "Standortkoordinaten, Radius und Kraftstoffarten können an Nakordoni übertragen werden."},
-      "options_provider_privacy": {"title": "Datenschutz der Anbieter", "description": "Ausgewählte Anbieter können Standort, Radius und Kraftstoffarten erhalten."},
-      "provider_credentials": {"title": "Provider-Zugangsdaten", "description": "Tankerkönig: {tankerkoenig_status}. Petromap: {petromap_status}. Nakordoni: {nakordoni_status}.", "data": {"tankerkoenig_api_key": "Tankerkönig-API-Key (leer lassen zum Beibehalten)", "petromap_api_key": "Petromap-API-Key (leer lassen zum Beibehalten)", "nakordoni_api_key": "Nakordoni-API-Key (leer lassen zum Beibehalten)", "nakordoni_auth_method": "Nakordoni-Anmeldemethode", "remove_tankerkoenig_api_key": "Tankerkönig-API-Key entfernen", "remove_petromap_api_key": "Petromap-API-Key entfernen", "remove_nakordoni_api_key": "Nakordoni-API-Key entfernen"}}
+      }
+    },
+    "error": {
+      "invalid_fuel": "Kraftstoff auswählen"
+    },
+    "abort": {
+      "already_configured": "Bereits eingerichtet"
     }
   },
   "selector": {
-    "provider_modes": {"options": {"tankerkoenig": "Tankerkönig", "petromap": "Petromap", "nakordoni": "Nakordoni"}},
-    "provider_mode": {"options": {"tankerkoenig": "Tankerkönig", "petromap": "Petromap", "nakordoni": "Nakordoni", "auto": "Automatisch (empfohlen)"}},
-    "nakordoni_auth_method": {"options": {"oauth2": "Automatische OAuth2-Anmeldung", "api_key": "Manueller API-Key"}},
-    "sort_mode": {"options": {"distance": "Entfernung – nächste zuerst", "price": "Kraftstoffpreis – günstigste zuerst"}},
-    "sort_fuel": {"options": {"e5": "Super E5", "e10": "Super E10", "diesel": "Diesel", "lpg": "Autogas (LPG)", "hvo100": "HVO100", "superplus": "Super Plus", "super100": "Super 100", "premdiesel": "Premium Diesel", "truckdiesel": "Truck Diesel", "hvo": "HVO", "cng": "CNG", "adblue": "AdBlue", "e85": "E85", "lng": "LNG"}},
-    "fetch_mode": {"options": {"automatic": "Automatisch", "manual": "Manuell"}}
+    "sort_mode": {
+      "options": {
+        "distance": "Entfernung – nächste zuerst",
+        "price": "Kraftstoffpreis – günstigste zuerst"
+      }
+    },
+    "sort_fuel": {
+      "options": {
+        "e5": "Super E5",
+        "e10": "Super E10",
+        "diesel": "Diesel",
+        "lpg": "Autogas (LPG)",
+        "hvo100": "HVO100",
+        "superplus": "Super Plus",
+        "super100": "Super 100",
+        "premdiesel": "Premium Diesel",
+        "truckdiesel": "Truck Diesel",
+        "hvo": "HVO",
+        "cng": "CNG",
+        "adblue": "AdBlue",
+        "e85": "E85",
+        "lng": "LNG"
+      }
+    },
+    "fetch_mode": {
+      "options": {
+        "automatic": "Automatisch",
+        "manual": "Manuell"
+      }
+    }
   }
 }

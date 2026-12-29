@@ -144,10 +144,20 @@ class TankerkoenigProvider:
             )
             raise error
 
-        return [
-            replace(self._normalize(item), fuel_type=query.fuel_type, requested_fuel=query.fuel_type, provider="tankerkoenig")
-            for item in stations if isinstance(item, dict)
-        ]
+        result = []
+        for item in stations:
+            if not isinstance(item, dict):
+                continue
+            station = self._normalize(item)
+            fuels = ("diesel", "e5", "e10") if query.fuel_type == "all" else (query.fuel_type,)
+            for fuel in fuels:
+                value = item.get(fuel) if query.fuel_type == "all" else item.get("price", item.get(fuel))
+                price = self._number(value)
+                if price is not None and 0 < price < 100:
+                    result.append(replace(station, price=price, fuel_type=fuel,
+                                          requested_fuel=fuel, currency="EUR",
+                                          country_code="DE", provider="tankerkoenig"))
+        return result
 
     @staticmethod
     def _number(value: Any) -> float | None:

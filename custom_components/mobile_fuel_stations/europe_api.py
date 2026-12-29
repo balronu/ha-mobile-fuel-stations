@@ -28,7 +28,22 @@ async def search(hass, connection, msg):
         connection.send_error(msg["id"], "unauthorized", "Administrator erforderlich")
         return
     if find_spec(__package__ + ".europe") is None:
-        connection.send_error(msg["id"], "missing_pack", "Europa-Datenmodul fehlt")
+        from .country_search import existing
+        match = existing(hass,msg["location"],msg["grade"],msg["radius"])
+        if not match:
+            connection.send_error(msg["id"], "no_data", "Kein aktuelles passendes Europa-Profil")
+            return
+        profile,view = match
+        countries = profile["countries"]
+        selected = msg.get("providers")
+        rows = [r for r in profile["rows"] if selected is None or r["provider"] in selected]
+        refs = [r for r in view["references"] if r["country"] in countries
+                and (selected is None or r["provider"] in selected)]
+        used = {r["provider"] for r in rows+refs}
+        connection.send_result(msg["id"], {
+            "valid":True,"countries":countries,"rows":rows,"references":refs,
+            "generated":view["generated"], "sources":{pid:info["status"]
+            for pid,info in view["providers"].items() if pid in used}})
         return
     from .europe.market import EuropeanMarket
     from .europe.providers.catalog import DEFAULT_PROVIDERS, PROVIDERS

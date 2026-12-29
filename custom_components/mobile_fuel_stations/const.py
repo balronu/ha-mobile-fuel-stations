@@ -3,8 +3,8 @@
 from datetime import timedelta
 
 DOMAIN = "mobile_fuel_stations"
-CONFIG_ENTRY_VERSION = 4
-FRONTEND_VERSION = "0.8.9"
+CONFIG_ENTRY_VERSION = 5
+FRONTEND_VERSION = "1.0.0a2"
 FRONTEND_FILENAME = "mobile-fuel-stations-card.js"
 FRONTEND_URL = f"/{DOMAIN}/{FRONTEND_FILENAME}?v={FRONTEND_VERSION}"
 FRONTEND_RESOURCE_URL = FRONTEND_URL
@@ -13,18 +13,6 @@ CONF_API_KEY = "api_key"
 CONF_TANKERKOENIG_API_KEY = "tankerkoenig_api_key"
 CONF_PETROMAP_API_KEY = "petromap_api_key"
 CONF_PETROMAP_PRIVACY_ACCEPTED = "petromap_privacy_accepted"
-CONF_NAKORDONI_API_KEY = "nakordoni_api_key"
-CONF_NAKORDONI_PRIVACY_ACCEPTED = "nakordoni_privacy_accepted"
-CONF_NAKORDONI_AUTH_METHOD = "nakordoni_auth_method"
-AUTH_METHOD_API_KEY = "api_key"
-AUTH_METHOD_OAUTH2 = "oauth2"
-NAKORDONI_OAUTH_CLIENT_ID = "nkd_30ad5daeb089abfc3c1ea20b"
-NAKORDONI_OAUTH_AUTHORIZE_URL = "https://api.nakordoni.dev/oauth/authorize"
-NAKORDONI_OAUTH_TOKEN_URL = "https://api.nakordoni.dev/oauth/token"
-NAKORDONI_OAUTH_IMPLEMENTATION = "nakordoni"
-NAKORDONI_MARKETS = frozenset(
-    {"DE", "AT", "PL", "CZ", "SK", "HU", "SI", "HR", "IT", "FR", "BE", "NL", "LU"}
-)
 CONF_PROVIDER_MODE = "provider_mode"
 CONF_PROVIDER_MODES = "provider_modes"
 CONF_LOCATION_ENTITY = "location_entity"
@@ -80,7 +68,6 @@ DEFAULT_SORT_FUEL = DEFAULT_FUEL_TYPE
 PROVIDER_TANKERKOENIG = "tankerkoenig"
 PROVIDER_PETROMAP = "petromap"
 PROVIDER_AUTO = "auto"
-PROVIDER_NAKORDONI = "nakordoni"
 MIN_UPDATE_INTERVAL = 5
 ADAPTIVE_STATIONARY_INTERVAL = timedelta(minutes=15)
 ADAPTIVE_CITY_INTERVAL = timedelta(minutes=5)
