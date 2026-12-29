@@ -5,7 +5,7 @@
 <p align="center"><img src="assets/branding/logo.png" alt="Mobile Fuel Stations" width="220"></p>
 
 <p align="center">
-  <a href="https://github.com/balronu/ha-mobile-fuel-stations/releases/tag/v0.8.9"><img src="https://img.shields.io/badge/Stable-v0.8.9-16a34a" alt="Stable v0.8.9"></a>
+  <a href="https://github.com/balronu/ha-mobile-fuel-stations/releases/tag/v0.8.10"><img src="https://img.shields.io/badge/Stable-v0.8.10-16a34a" alt="Stable v0.8.10"></a>
   <a href="https://www.home-assistant.io/integrations/"><img src="https://img.shields.io/badge/Home%20Assistant-Custom%20integration-41bdf5" alt="Home Assistant custom integration"></a>
   <a href="https://www.hacs.xyz/docs/faq/custom_repositories/"><img src="https://img.shields.io/badge/HACS-Custom%20repository-18a999" alt="HACS custom repository"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0f766e" alt="MIT License"></a>
@@ -17,6 +17,14 @@ Assistant** – multi-provider, route-aware, and with navigation directly from
 the Lovelace card. The integration follows the position of a vehicle,
 motorhome, or other tracker and exposes stations, fuel prices, distance,
 opening status, and destination navigation.
+
+## Which version am I using?
+
+The Marketplace release [v0.8.10](https://github.com/balronu/ha-mobile-fuel-stations/tree/v0.8.10) still includes NaKordoni. Its manifest displays 0.8.9. The setup instructions below refer to that release series.
+
+**Why the development branch retires NaKordoni.** Market permissions and request quotas varied by account. Managing sign-in and quotas separately for every mobile profile made automatic travel searches harder to predict. The [1.0 development branch](https://github.com/balronu/ha-mobile-fuel-stations/tree/dev/europe-1.0) selects sources by the countries intersecting the search radius. It removes the NaKordoni key field, OAuth login, fallback and three account sensors per enabled profile. Coverage varies by country. This project decision is separate from Petromap pricing.
+
+Back up your Home Assistant configuration before trying the development branch. Migration removes local NaKordoni credentials from Mobile Fuel Stations. The external account remains unchanged. Review dashboard and automation references to the retired account sensors.
 
 ### At a glance
 
@@ -72,7 +80,7 @@ opening status, and destination navigation.
 
 | Channel | Version | Meaning |
 | --- | --- | --- |
-| Stable | `v0.8.9` | Current stable release |
+| Stable | `v0.8.10` | Current stable release |
 | Previous stable | `v0.8.6` | Immediate rollback version |
 | Frontend component | `v0.8.9` | Independently versioned Lovelace component |
 
@@ -85,7 +93,7 @@ but has not been confirmed through a live callback. Source, missing per-image
 license, and residual trademark risks are documented in
 [BRAND_LOGOS.md](BRAND_LOGOS.md); this is not a trademark license or endorsement.
 
-`v0.8.9` is the current stable release. It carries the tested Nakordoni v2
+`v0.8.10` is the current stable release. It carries the tested Nakordoni v2
 compatibility with documented fuel types, confirmation-based freshness, safe
 currency comparison, stable station identity, and expanded provider
 diagnostics. Existing configurations and cards remain compatible; `v0.8.6`

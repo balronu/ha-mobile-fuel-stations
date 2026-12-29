@@ -18,6 +18,14 @@ Karte. Die Integration folgt der Position deines Fahrzeugs, Wohnmobils oder
 anderen Trackers und liefert Tankstellen, Kraftstoffpreise, Entfernung,
 Öffnungsstatus und Zielnavigation.
 
+## Welche Version nutze ich?
+
+Die Marketplace-Version [v0.8.10](https://github.com/balronu/ha-mobile-fuel-stations/tree/v0.8.10) enthält NaKordoni noch. Ihr Manifest zeigt 0.8.9 an. Die folgende Einrichtung beschreibt diese bisherige Versionsreihe.
+
+**Warum NaKordoni im Entwicklungszweig entfällt.** Länderfreigaben und Abrufkontingente hingen vom jeweiligen Konto ab. Gerade bei mehreren Fahrzeugen erschwerten die zusätzliche Anmeldung und Quotenverwaltung die automatische Suche auf Reisen. Der [Entwicklungszweig 1.0](https://github.com/balronu/ha-mobile-fuel-stations/tree/dev/europe-1.0) wählt die Quellen anhand aller Länder im Suchradius. Das API-Key-Feld für NaKordoni, die OAuth-Anmeldung, der Ersatzabruf und drei Kontosensoren je aktiviertem Profil entfallen. Die Abdeckung variiert je Land. Die Änderung ist unabhängig von der Preisumstellung bei Petromap.
+
+Sichere vor einem Test des Entwicklungszweigs die Home-Assistant-Konfiguration. Die Migration entfernt lokale NaKordoni-Zugangsdaten aus Mobile Fuel Stations. Das externe Konto bleibt bestehen. Prüfe eigene Karten und Automationen auf Verweise zu den entfallenden Kontosensoren.
+
 ### Auf einen Blick
 
 - **GPS entlang der Route:** Tankstellen werden anhand der aktuellen Position
@@ -72,7 +80,7 @@ anderen Trackers und liefert Tankstellen, Kraftstoffpreise, Entfernung,
 
 | Kanal | Version | Bedeutung |
 | --- | --- | --- |
-| Stable | `v0.8.9` | Aktuelle stabile Version |
+| Stable | `v0.8.10` | Aktuelle stabile Version |
 | Vorherige Stable | `v0.8.6` | Verfügbare unmittelbare Rollback-Version |
 | Frontend-Komponente | `v0.8.7` | Unabhängig versionierte Lovelace-Komponente |
 

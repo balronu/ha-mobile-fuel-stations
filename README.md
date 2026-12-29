@@ -5,7 +5,7 @@
 <p align="center"><img src="assets/branding/logo.png" alt="Mobile Fuel Stations" width="220"></p>
 
 <p align="center">
-  <a href="https://github.com/balronu/ha-mobile-fuel-stations/releases/tag/v0.8.9"><img src="https://img.shields.io/badge/Stable-v0.8.9-16a34a" alt="Stable v0.8.9"></a>
+  <a href="https://github.com/balronu/ha-mobile-fuel-stations/releases/tag/v0.8.10"><img src="https://img.shields.io/badge/Stable-v0.8.10-16a34a" alt="Stable v0.8.10"></a>
   <a href="https://www.home-assistant.io/integrations/"><img src="https://img.shields.io/badge/Home%20Assistant-Custom%20integration-41bdf5" alt="Home Assistant custom integration"></a>
   <a href="https://www.hacs.xyz/docs/faq/custom_repositories/"><img src="https://img.shields.io/badge/HACS-Custom%20repository-18a999" alt="HACS custom repository"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0f766e" alt="MIT License"></a>
@@ -17,6 +17,14 @@ GPS-basiert, providerübergreifend und mit Navigation direkt aus der Lovelace-
 Karte. Die Integration folgt der Position deines Fahrzeugs, Wohnmobils oder
 anderen Trackers und liefert Tankstellen, Kraftstoffpreise, Entfernung,
 Öffnungsstatus und Zielnavigation.
+
+## Welche Version nutze ich?
+
+Die Marketplace-Version [v0.8.10](https://github.com/balronu/ha-mobile-fuel-stations/tree/v0.8.10) enthält NaKordoni noch. Ihr Manifest zeigt 0.8.9 an. Die folgende Einrichtung beschreibt diese bisherige Versionsreihe.
+
+**Warum NaKordoni im Entwicklungszweig entfällt.** Länderfreigaben und Abrufkontingente hingen vom jeweiligen Konto ab. Gerade bei mehreren Fahrzeugen erschwerten die zusätzliche Anmeldung und Quotenverwaltung die automatische Suche auf Reisen. Der [Entwicklungszweig 1.0](https://github.com/balronu/ha-mobile-fuel-stations/tree/dev/europe-1.0) wählt die Quellen anhand aller Länder im Suchradius. Das API-Key-Feld für NaKordoni, die OAuth-Anmeldung, der Ersatzabruf und drei Kontosensoren je aktiviertem Profil entfallen. Die Abdeckung variiert je Land. Die Änderung ist unabhängig von der Preisumstellung bei Petromap.
+
+Sichere vor einem Test des Entwicklungszweigs die Home-Assistant-Konfiguration. Die Migration entfernt lokale NaKordoni-Zugangsdaten aus Mobile Fuel Stations. Das externe Konto bleibt bestehen. Prüfe eigene Karten und Automationen auf Verweise zu den entfallenden Kontosensoren.
 
 ### Auf einen Blick
 
@@ -71,7 +79,7 @@ anderen Trackers und liefert Tankstellen, Kraftstoffpreise, Entfernung,
 
 | Kanal | Version | Bedeutung |
 | --- | --- | --- |
-| Stable | `v0.8.9` | Aktuelle stabile Version |
+| Stable | `v0.8.10` | Aktuelle stabile Version |
 | Vorherige Stable | `v0.8.6` | Verfügbare unmittelbare Rollback-Version |
 | Frontend-Komponente | `v0.8.9` | Unabhängig versionierte Lovelace-Komponente |
 
@@ -85,7 +93,7 @@ experimentelle Nakordoni-OAuth-Anmeldung wurde statisch geprüft, aber nicht
 verbleibende Markenrechtsrisiken sind in [BRAND_LOGOS.md](BRAND_LOGOS.md)
 festgehalten; dies ist keine Markenlizenz oder Herstellerempfehlung.
 
-`v0.8.9` ist die aktuelle stabile Veröffentlichung. Sie übernimmt die in der
+`v0.8.10` ist die aktuelle stabile Veröffentlichung. Sie übernimmt die in der
 Beta getestete Nakordoni-v2-Kompatibilität mit dokumentierten Kraftstoffarten,
 bestätigungsbasierter Preisfrische, sicherem Währungsvergleich, stabiler
 Stationsidentifikation und erweiterter Providerdiagnose. Bestehende
