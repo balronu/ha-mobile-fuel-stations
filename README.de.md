@@ -4,7 +4,7 @@
 
 Mobile Fuel Stations sucht rund um ein Fahrzeug oder einen festen Standort nach Tankstellen. Du stellst den Suchradius einmal ein. Die Integration bestimmt bei jeder Suche lokal, welche Länder der Kreis berührt. Bei Saarbrücken können dadurch schon vor dem Grenzübertritt deutsche und französische Angebote erscheinen.
 
-**Entwicklungsversion 1.0.0a3.** Die letzte veröffentlichte Version v0.8.10 hat noch die bisherige Anbieterwahl. Die Hinweise unten gelten für den Entwicklungszweig.
+**Entwicklungsversion 1.0.0a4.** Die letzte veröffentlichte Version v0.8.10 hat noch die bisherige Anbieterwahl. Die Hinweise unten gelten für den Entwicklungszweig.
 
 ## Warum NaKordoni entfällt
 
@@ -60,3 +60,7 @@ Bewegungsschwelle, Abrufintervall und Wartezeiten können die Anzeige nach einem
 ## Migration und Rückfall
 
 Die Kennungen der Übersicht und der Stationsplätze bleiben erhalten. Die drei Kontosensoren pro bisherigem NaKordoni-Profil entfallen. Entferne Verweise auf diese Sensoren aus eigenen Karten und Automationen. Für eine vollständige Rückkehr zur vorherigen Version sind die passende Konfigurationssicherung und die alte Komponentenversion erforderlich. Die Migration stellt entfernte Zugangsdaten bei einem Downgrade nicht wieder her.
+
+### Kompatibilität mit SmartCamper 2.0.0
+
+Beim gemeinsamen Start entfernt Mobile Fuel Stations den ungenutzten NaKordoni-Platzhalter aus dem laufenden Formular und der Diagnoseliste des alten Tankassistenten. Seine Dateien und gespeicherten Einstellungen bleiben unverändert. Läuft der alte Tankassistent allein, kann sein ursprüngliches Feld wieder erscheinen.

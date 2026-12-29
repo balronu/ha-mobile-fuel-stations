@@ -2,7 +2,7 @@
 
 [Deutsch](README.md) · **English** · [v0.8.10 guide](https://github.com/balronu/ha-mobile-fuel-stations/blob/v0.8.10/README.en.md)
 
-**Development version 1.0.0a3.** The current published release v0.8.10 retains its original provider selection. This guide describes the development branch.
+**Development version 1.0.0a4.** The current published release v0.8.10 retains its original provider selection. This guide describes the development branch.
 
 Mobile Fuel Stations automatically checks which countries intersect the search circle around a tracker or fixed location. Near Saarbrücken this can include both German and French stations before crossing the border.
 
@@ -52,3 +52,7 @@ Country selection runs locally. Configured German and Austrian position-based pr
 ## Migration
 
 Overview and station slot IDs are retained. The three account sensors per former NaKordoni profile disappear. Review custom automations and dashboards. For rollback restore the matching configuration backup and previous component version together.
+
+### SmartCamper 2.0.0 compatibility
+
+When the two integrations start together, the legacy companion form and diagnostic catalogue drop the retired provider's unused placeholder for that session. No companion files or stored settings are edited. Running the old companion alone can show its original placeholder again.

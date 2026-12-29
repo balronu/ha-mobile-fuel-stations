@@ -59,3 +59,29 @@ async def remove_legacy_state(hass, entry):
         entity_id = registry.async_get_entity_id("sensor", DOMAIN, unique)
         if entity_id and registry.async_get(entity_id).config_entry_id == entry.entry_id:
             registry.async_remove(entity_id)
+
+
+def sync_legacy_catalog(hass):
+    """Retire the unused field in the companion's shared v1.2 profile schema.
+
+    The legacy form precomputes a second set of field names when imported.
+    Only touch the known, inactive registration. Never change a live provider,
+    login, configuration entry, function, or file of the companion.
+    """
+    import sys
+
+    entries = hass.config_entries.async_entries("smartcamper_fuel")
+    if not entries or any((entry.version, entry.minor_version) != (1, 2) for entry in entries):
+        return
+    flow = sys.modules.get("custom_components.smartcamper_fuel.config_flow")
+    catalog = sys.modules.get("custom_components.smartcamper_fuel.providers.catalog")
+    prepared = getattr(catalog, "PREPARED", None)
+    if not isinstance(prepared, dict) or getattr(flow, "PREPARED", None) is not prepared:
+        return
+    fields = getattr(flow, "SECRET_KEYS", None)
+    if not isinstance(fields, set) or "nakordoni" in getattr(catalog, "PROVIDERS", {}):
+        return
+    item = prepared.get("nakordoni")
+    if isinstance(item, tuple) and len(item) == 3 and item[1] == ("nakordoni_key",):
+        prepared.pop("nakordoni")
+        fields.discard("nakordoni_key")

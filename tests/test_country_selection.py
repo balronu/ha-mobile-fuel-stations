@@ -81,3 +81,17 @@ class CountryTest(IsolatedAsyncioTestCase):
         self.assertEqual(len(nearby(rows,"FR",(49.2,6.9),15,["diesel"],stamp.timestamp())),1)
         self.assertFalse(nearby(rows,"FR",(49.2,6.9),15,["e10"],stamp.timestamp()))
         self.assertFalse(nearby(rows,"FR",(49.2,6.9),15,["diesel"],stamp.timestamp()+300000))
+
+    def test_companion_catalog(self):
+        from country_test.retired import sync_legacy_catalog
+        prepared = {"nakordoni": ("retired", ("nakordoni_key",), "unused"), "other": ()}
+        form = SimpleNamespace(SECRET_KEYS={"nakordoni_key","other"}, PREPARED=prepared)
+        catalog = SimpleNamespace(PREPARED=prepared, PROVIDERS={})
+        hass = SimpleNamespace(config_entries=SimpleNamespace(
+            async_entries=lambda domain: [SimpleNamespace(version=1,minor_version=2)]))
+        with patch.dict(sys.modules, {"custom_components.smartcamper_fuel.config_flow":form,
+                                    "custom_components.smartcamper_fuel.providers.catalog":catalog}):
+            sync_legacy_catalog(hass)
+            sync_legacy_catalog(hass)
+        self.assertEqual(form.SECRET_KEYS,{"other"})
+        self.assertEqual(prepared,{"other":()})
