@@ -45,6 +45,32 @@ grade: E10
 radius: 15
 ```
 
+### Combined SmartCamper card
+
+For installations already running **both** Mobile Fuel Stations and SmartCamper Fuel 2.0.0, the [combined card](dashboard/smartcamper-fuel-combined.js) groups vehicle results, price history and the European comparison by fuel. The interface is German. A forecast without a recommendation to wait has no highlighted window. The separate SmartCamper backend is required and is not included in this download.
+
+Copy the file to `/config/www/smartcamper-fuel-combined.js`. Change the existing SmartCamper module URL to `/local/smartcamper-fuel-combined.js?v=2.1.0`, then reload. Use only one resource for this card type. Save your old URL and card configuration for rollback.
+
+```yaml
+type: custom:smartcamper-fuel-card
+diesel:
+  vehicle: Wohnmobil
+  center: Fahrzeugstandort
+  nearby:
+    type: custom:mobile-fuel-stations-card
+    entity: sensor.mein_wohnmobil_nearby_stations
+    navigation: true
+e10:
+  vehicle: Pkw
+  center: Heimatstandort
+  nearby:
+    type: custom:mobile-fuel-stations-card
+    entity: sensor.mein_pkw_nearby_stations
+    navigation: true
+```
+
+Replace both example sensor IDs. The center label describes the forecast location. It does not configure tracking. Use top-level `only: diesel` and `dark: true` for the motorhome. Optional `level_entity` (%) and `range_entity` (km) feed the E10 reserve warning. Use `fixed` for an existing Tankerkönig card configuration.
+
 ## Privacy and troubleshooting
 
 Country selection runs locally. Configured German and Austrian position-based providers receive coordinates and a radius. The French and Spanish national exports do not receive vehicle coordinates. Home Assistant attributes may contain location data. GPS age, movement thresholds and cooldowns can delay results. Check `countries`, `active_sources` and `last_update_result`. Distance is straight-line and does not establish motorhome access.
