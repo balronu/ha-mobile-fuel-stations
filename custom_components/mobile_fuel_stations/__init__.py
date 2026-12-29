@@ -94,10 +94,8 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         def sync_catalog(_event):
             sync_legacy_catalog(hass)
 
-        if hass.is_running:
-            sync_catalog(None)
-        else:
-            hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, sync_catalog)
+        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, sync_catalog)
+        sync_catalog(None)
         domain_data["catalog_sync"] = True
     if not domain_data.get("europe_registered"):
         from .europe_api import register
