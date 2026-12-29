@@ -9,7 +9,7 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.event import async_track_state_change_event, async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from .api import cheapest_by_fuel, merge_stations, nearest_station, sort_stations
@@ -133,6 +133,20 @@ class MobileFuelStationsCoordinator(DataUpdateCoordinator):
         self.data_stale = self.stopped = False
         self.last_update_result = "waiting"
         self.unsubscribe = None
+        self.retry_cancel = None
+        self.retries = 0
+
+    def _retry(self):
+        if self.is_manual or self.stopped or self.retry_cancel or self.retries >= 5:
+            return
+        delay = (12, 30, 60, 120, 300)[self.retries]
+        self.retries += 1
+        self.retry_cancel = async_call_later(self.hass, delay, self._retry_ready)
+
+    async def _retry_ready(self, _now):
+        self.retry_cancel = None
+        if not self.stopped and not self.is_manual and self.data_stale:
+            await self.async_request_refresh()
 
     def start(self):
         if not self.is_manual and self.options.get("movement_updates", True):
@@ -141,6 +155,9 @@ class MobileFuelStationsCoordinator(DataUpdateCoordinator):
 
     def stop(self):
         self.stopped = True
+        if self.retry_cancel:
+            self.retry_cancel()
+            self.retry_cancel = None
         if self.unsubscribe:
             self.unsubscribe()
             self.unsubscribe = None
@@ -155,6 +172,9 @@ class MobileFuelStationsCoordinator(DataUpdateCoordinator):
 
     async def _movement(self,event):
         if self.stopped or self.is_manual:
+            return
+        if self.last_update_result == 'no_location' and self.sample():
+            await self.async_request_refresh()
             return
         if self.last_update_attempt and (datetime.now().astimezone()-self.last_update_attempt).total_seconds() < 60*self.options.get("cooldown",5):
             return
@@ -197,6 +217,8 @@ class MobileFuelStationsCoordinator(DataUpdateCoordinator):
         self.reference_position = None
         self.data_stale = True
         self.last_update_result = reason
+        if reason in ("no_location", "location_changed"):
+            self._retry()
         return None
 
     async def _async_update_data(self):
@@ -230,5 +252,6 @@ class MobileFuelStationsCoordinator(DataUpdateCoordinator):
         self.last_successful_update = min(
             (r.price_confirmed_at for r in rows if r.price_confirmed_at),default=self.last_update_attempt)
         self.data_stale = False
+        self.retries = 0
         self.last_update_result = "ok" if self.stations else "empty"
         return self.stations

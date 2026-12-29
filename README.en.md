@@ -2,7 +2,7 @@
 
 [Deutsch](README.md) · **English** · [v0.8.10 guide](https://github.com/balronu/ha-mobile-fuel-stations/blob/v0.8.10/README.en.md)
 
-**Development version 1.0.0a2.** The current published release v0.8.10 retains its original provider selection. This guide describes the development branch.
+**Development version 1.0.0a3.** The current published release v0.8.10 retains its original provider selection. This guide describes the development branch.
 
 Mobile Fuel Stations automatically checks which countries intersect the search circle around a tracker or fixed location. Near Saarbrücken this can include both German and French stations before crossing the border.
 

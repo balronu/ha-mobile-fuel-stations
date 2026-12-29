@@ -4,7 +4,7 @@
 
 Mobile Fuel Stations sucht rund um ein Fahrzeug oder einen festen Standort nach Tankstellen. Du stellst den Suchradius einmal ein. Die Integration bestimmt bei jeder Suche lokal, welche Länder der Kreis berührt. Bei Saarbrücken können dadurch schon vor dem Grenzübertritt deutsche und französische Angebote erscheinen.
 
-**Entwicklungsversion 1.0.0a2.** Die letzte veröffentlichte Version v0.8.10 hat noch die bisherige Anbieterwahl. Die Hinweise unten gelten für den Entwicklungszweig.
+**Entwicklungsversion 1.0.0a3.** Die letzte veröffentlichte Version v0.8.10 hat noch die bisherige Anbieterwahl. Die Hinweise unten gelten für den Entwicklungszweig.
 
 ## Warum NaKordoni entfällt
 

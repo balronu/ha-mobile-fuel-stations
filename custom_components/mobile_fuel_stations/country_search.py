@@ -23,7 +23,8 @@ async def search_local(owner, provider, point, radius):
         owner.sources[provider] = "cooldown"
         return []
     client = create_provider(owner.session, owner.options | {"provider_mode":provider})
-    fuels = ["all"] if target == "DE" else [f for f in owner.fuel_types if f in ("diesel","e5")]
+    german = [f for f in owner.fuel_types if f in GRADES]
+    fuels = (["all"] if len(german) > 1 else german) if target == "DE" else [f for f in owner.fuel_types if f in ("diesel","e5")]
     rows = []
     owner.transport[key] = (now+300, None, now, [])
     try:
@@ -40,7 +41,9 @@ async def search_local(owner, provider, point, radius):
     except ProviderError as error:
         retry = getattr(error, "retry_after", 0) or 0
         owner.transport[key] = (now+max(300,retry),None,now,[])
-        owner.sources[provider] = type(error).__name__
+        diagnostic = getattr(error, "diagnostics", None)
+        code = getattr(diagnostic, "http_status", None)
+        owner.sources[provider] = type(error).__name__ + (f" HTTP {code}" if isinstance(code, int) else "")
         return []
     owner.sources[provider] = "ok" if rows else "empty"
     owner.transport[key] = (now+300, point, now, rows)

@@ -43,7 +43,7 @@ class TankerkoenigProvider:
             "lat": f"{query.latitude:.7f}",
             "lng": f"{query.longitude:.7f}",
             "rad": f"{query.radius_km:g}",
-            "sort": "price",
+            "sort": "dist" if query.fuel_type == "all" else "price",
             "type": query.fuel_type,
             "apikey": self._api_key,
         }
