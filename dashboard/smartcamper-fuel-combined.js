@@ -470,7 +470,12 @@ class SmartcamperFuelCard extends HTMLElement {
       return this.ha.states[entity] && !["unavailable","unknown"].includes(this.ha.states[entity].state) ? "ready" : "missing";
     }).join(",");
     const mode = JSON.stringify([...this.profiles.map(({id})=>this.stationStatus(id)), this.stationStatus("fixed")]);
-    const changed = this.availability !== availability || mode !== this.mode;
+    const travelState = this.profiles.map(({id}) => {
+      const row = hass.states[this.config[id]?.nearby?.entity];
+      return row?.attributes?.active_sources?.nakordoni ? row.last_updated : "";
+    }).join(",");
+    const changed = this.availability !== availability || mode !== this.mode || travelState !== this.travelState;
+    this.travelState = travelState;
     if (changed) this.childrenByKey.clear();
     this.mode = mode;
     this.availability = availability;
@@ -550,7 +555,11 @@ class SmartcamperFuelCard extends HTMLElement {
       else figure.replaceChildren(node("p","Noch kein auswertbarer Preisverlauf.","meta"));
       section.append(overview);
       const local = this.config[id]?.nearby;
-      if (local) section.append(this.stationList(id, local, "Tankstellen am Fahrzeug"));
+      if (local) {
+        section.append(this.stationList(id, local, "Tankstellen am Fahrzeug"));
+        const status = this.ha.states[local.entity]?.attributes?.active_sources?.nakordoni;
+        if (status && this.ha.callWS) section.append(this.travelList(local.entity,status));
+      }
       section.append(figure);
       if (this.ha?.callWS) section.append(button("Europa · " + name, () => {
         const dialog = new FuelMarketDialog(this);
@@ -569,6 +578,36 @@ class SmartcamperFuelCard extends HTMLElement {
     card.replaceChildren(node("h2", "SmartCamper Tankassistent"), offers, legend, this.details(expanded));
     if (this.config.fixed) card.append(this.stationList("fixed", this.config.fixed, "Tankstellen der Heimatregion"));
     this.draw();
+  }
+
+  travelList(entity,status) {
+    const box = node("div",undefined,"stations");
+    const note = value => box.replaceChildren(node("p",value,"meta"));
+    if (!["ok","cache"].includes(status)) {
+      const messages = {quota:"Kontingent ausgeschöpft",market_unavailable:"Kein freigegebenes Reiseland im Suchkreis",
+        empty:"Keine passenden Reiseangebote",cooldown:"Wartezeit vor der nächsten Abfrage",
+        ProviderAuthError:"API-Key prüfen"};
+      note("NaKordoni · " + (messages[status] || "Abruf nicht verfügbar"));
+      return box;
+    }
+    note("Reiseangebote werden geladen …");
+    this.ha.callWS({type:"mobile_fuel_stations/travel",entity}).then(({rows,ttl}) => {
+      if (!box.isConnected) return;
+      if (!rows.length || ttl <= 0) return note("Keine gültigen Reiseangebote von NaKordoni.");
+      box.replaceChildren(node("h3","Reiseangebote"),
+        node("p","Verzögerte Meldungen · Öffnung unbekannt · ohne Tankempfehlung","meta"));
+      for (const row of rows) {
+        box.append(node("p",[row.country,row.name,row.street,row.place].filter(Boolean).join(" · "),"station"),
+          node("p",row.fuel.toUpperCase()+" · "+fuelPrice.format(row.price)+" "+row.currency+"/L · "+
+            decimal.format(row.distance)+" km · Stand "+fmt(date,row.observed)));
+      }
+      const source = node("a","Data by nakordoni.eu");
+      source.href = "https://nakordoni.eu/";
+      source.target = "_blank";
+      box.append(source);
+      setTimeout(()=>note("Reiseangebote abgelaufen."),Math.min(ttl,900)*1000);
+    }).catch(()=>note("NaKordoni · Reiseangebote konnten nicht geladen werden."));
+    return box;
   }
 
   stationList(key, config, title) {

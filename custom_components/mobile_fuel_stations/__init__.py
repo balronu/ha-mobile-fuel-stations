@@ -85,18 +85,6 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Set up the integration-wide frontend path once per HA instance."""
     domain_data = hass.data.setdefault(DOMAIN, {})
-    if not domain_data.get("catalog_sync"):
-        from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
-        from homeassistant.core import callback
-        from .retired import sync_legacy_catalog
-
-        @callback
-        def sync_catalog(_event):
-            sync_legacy_catalog(hass)
-
-        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, sync_catalog)
-        sync_catalog(None)
-        domain_data["catalog_sync"] = True
     if not domain_data.get("europe_registered"):
         from .europe_api import register
         register(hass)

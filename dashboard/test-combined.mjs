@@ -25,6 +25,11 @@ new Function("HTMLElement","document","customElements","window","CustomEvent",so
  E,{createElement:n=>registry[n]?new registry[n]():new E(n)},
  {define:(n,c)=>registry[n]=c,get:()=>E,whenDefined:()=>Promise.resolve()}, {}, class {constructor(t,o){this.detail=o.detail}});
 const Card=registry["smartcamper-fuel-card"];
+const travelCard=new Card();
+travelCard.ha={callWS:async()=>({rows:[{name:"Demo",place:"Example",country:"NL",price:1.75,currency:"EUR",distance:1.4,fuel:"diesel",observed:1700000000}],ttl:0.1})};
+const box=travelCard.travelList("sensor.test","ok");
+await Promise.resolve();
+if(!box.all().some(n=>n.href==="https://nakordoni.eu/") || !box.all().some(n=>n.textContent?.includes("1,750 EUR/L"))) throw Error("travel");
 let result=[];
 for(let k of ['car','reisen']){
 let cfg=k === 'car' ? {

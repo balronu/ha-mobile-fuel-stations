@@ -170,6 +170,11 @@ def form(current):
     return _schema(current, False).extend({
         vol.Optional(CONF_TANKERKOENIG_API_KEY): selector.TextSelector(
             selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
+        vol.Optional("nakordoni_api_key"): selector.TextSelector(
+            selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
+        vol.Required("nakordoni_privacy_accepted", default=bool(
+            current.get("nakordoni_privacy_accepted") and current.get("nakordoni_api_key")
+        )): selector.BooleanSelector(),
         vol.Optional(CONF_PETROMAP_API_KEY): selector.TextSelector(
             selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
         vol.Required(CONF_PETROMAP_PRIVACY_ACCEPTED, default=bool(
@@ -187,6 +192,13 @@ def settings(current, values):
     # Keep prior opt-outs private until a key is explicitly supplied again.
     active = PROVIDER_TANKERKOENIG in current.get(CONF_PROVIDER_MODES, (PROVIDER_TANKERKOENIG,))
     selected = [PROVIDER_TANKERKOENIG] if key or (active and current.get(CONF_TANKERKOENIG_API_KEY)) else []
+    travel_key = (fields.pop("nakordoni_api_key", "") or "").strip()
+    if travel_key:
+        fields["nakordoni_api_key"] = travel_key
+    if fields.get("nakordoni_privacy_accepted") and (travel_key or current.get("nakordoni_api_key")):
+        selected.append("nakordoni")
+    else:
+        fields["nakordoni_privacy_accepted"] = False
     at_key = fields.pop(CONF_PETROMAP_API_KEY, "").strip()
     if at_key:
         fields[CONF_PETROMAP_API_KEY] = at_key

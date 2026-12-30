@@ -4,7 +4,7 @@ from datetime import timedelta
 
 DOMAIN = "mobile_fuel_stations"
 CONFIG_ENTRY_VERSION = 5
-FRONTEND_VERSION = "1.0.0a5"
+FRONTEND_VERSION = "1.0.0a6"
 FRONTEND_FILENAME = "mobile-fuel-stations-card.js"
 FRONTEND_URL = f"/{DOMAIN}/{FRONTEND_FILENAME}?v={FRONTEND_VERSION}"
 FRONTEND_RESOURCE_URL = FRONTEND_URL
@@ -79,3 +79,5 @@ STORAGE_KEY = f"{DOMAIN}.state"
 
 DEFAULT_TIMEOUT = timedelta(seconds=15)
 MAX_API_RADIUS_KM = 25.0
+
+PROVIDER_NAKORDONI = "nakordoni"

@@ -47,26 +47,24 @@ class CountryTest(IsolatedAsyncioTestCase):
         self.assertEqual(route({"DE","AT"},profile), {"tankerkoenig","petromap"})
         self.assertFalse(route({"FR","ES"},profile))
 
-    def test_removed(self):
-        for file in ("strings.json","translations/en.json","translations/de.json","config_flow.py",
-                     "services.yaml","frontend/mobile-fuel-stations-card.js","const.py","manifest.json",
-                     "sensor.py","diagnostics.py","coordinator.py"):
-            code = (ROOT/file).read_text().lower()
-            self.assertNotIn("nakordoni",code,file)
-            self.assertNotIn("oauth",code,file)
-        self.assertNotIn("nakordoni",PROVIDER_REGISTRY)
-        for file in ("probe.py","oauth2.py","providers/nakordoni.py"):
-            self.assertFalse((ROOT/file).exists())
+    def test_travel_scope(self):
+        from country_test.travel import gaps
+        owner = SimpleNamespace(countries={"DE","FR","NL"})
+        row = SimpleNamespace(country_code="FR", fuel_type="diesel", price=1.6,
+                              price_stale=False, is_open=True)
+        self.assertEqual(gaps(owner,[row],"diesel"),{"NL"})
+        self.assertEqual(gaps(owner,[],"diesel"),{"FR","NL"})
+        self.assertEqual(gaps(owner,[row],"e10"),{"FR","NL"})
 
     def test_mixed_entry(self):
         old = {"provider_mode":"auto","provider_modes":["tankerkoenig","nakordoni"],
                "nakordoni_auth_method":"oauth2","token":{"access_token":"retired"},
                "auth_implementation":"nakordoni","tankerkoenig_api_key":"keep",
                "petromap_api_key":"inactive","petromap_privacy_accepted":True}
-        data,opts = migrate(old,{"nakordoni_api_key":"retired","radius":15})
+        data,opts = migrate(old,{"nakordoni_api_key":"keep","radius":15})
         self.assertNotIn("retired",str((data,opts)))
-        self.assertNotIn("nakordoni",str((data,opts)))
-        self.assertEqual(opts,{"radius":15})
+        self.assertNotIn("nakordoni",data["provider_modes"])
+        self.assertEqual(opts,{"nakordoni_api_key":"keep","radius":15})
         self.assertEqual(data["petromap_api_key"],"inactive")
         self.assertFalse(route({"AT"},data))
         self.assertEqual(route({"DE","FR"},data),{"tankerkoenig"})
@@ -108,16 +106,8 @@ class CountryTest(IsolatedAsyncioTestCase):
         self.assertFalse(nearby(rows,"FR",(49.2,6.9),15,["e10"],stamp.timestamp()))
         self.assertFalse(nearby(rows,"FR",(49.2,6.9),15,["diesel"],stamp.timestamp()+300000))
 
-    def test_companion_catalog(self):
-        from country_test.retired import sync_legacy_catalog
-        prepared = {"nakordoni": ("retired", ("nakordoni_key",), "unused"), "other": ()}
-        form = SimpleNamespace(SECRET_KEYS={"nakordoni_key","other"}, PREPARED=prepared)
-        catalog = SimpleNamespace(PREPARED=prepared, PROVIDERS={})
-        hass = SimpleNamespace(config_entries=SimpleNamespace(
-            async_entries=lambda domain: [SimpleNamespace(version=1,minor_version=2)]))
-        with patch.dict(sys.modules, {"custom_components.smartcamper_fuel.config_flow":form,
-                                    "custom_components.smartcamper_fuel.providers.catalog":catalog}):
-            sync_legacy_catalog(hass)
-            sync_legacy_catalog(hass)
-        self.assertEqual(form.SECRET_KEYS,{"other"})
-        self.assertEqual(prepared,{"other":()})
+    async def test_no_travel_without_consent(self):
+        from country_test.travel import refresh
+        owner = SimpleNamespace(options={"nakordoni_api_key":"test"})
+        await refresh(owner,[],(50,5),15,None)
+        self.assertFalse(owner.travel)

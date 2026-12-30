@@ -12,6 +12,7 @@ from .const import DOMAIN
 
 def register(hass):
     ws.async_register_command(hass, search)
+    ws.async_register_command(hass, travel_quotes)
 
 
 @ws.websocket_command({
@@ -78,3 +79,30 @@ async def search(hass, connection, msg):
                     if (k in selected and PROVIDERS[k].countries.intersection(countries)
                     and k != "de_tk") or k == "de_local"},
     })
+
+
+@ws.websocket_command({
+    vol.Required("type"): "mobile_fuel_stations/travel",
+    vol.Required("entity"): vol.Match(r"^sensor\.[a-z0-9_]+$"),
+})
+@ws.async_response
+async def travel_quotes(hass, connection, msg):
+    """Only serve the current overview's own location. No outbound calls."""
+    from homeassistant.helpers import entity_registry as er
+    from homeassistant.auth.permissions.const import POLICY_READ
+    entity = msg["entity"]
+    if not connection.user.permissions.check_entity(entity, POLICY_READ):
+        connection.send_error(msg["id"], "unauthorized", "No access")
+        return
+    record = er.async_get(hass).async_get(entity)
+    if not record or record.platform != DOMAIN or not entity.endswith("_nearby_stations"):
+        connection.send_error(msg["id"], "invalid_entity", "Unknown overview")
+        return
+    entry = hass.config_entries.async_get_entry(record.config_entry_id)
+    owner = getattr(entry, "runtime_data", None)
+    cache = getattr(owner, "travel_cache", None)
+    now = time()
+    rows = []
+    if cache and 0 <= now-cache[0] < 900 and not owner.stopped and not owner.data_stale:
+        rows = [item for item in owner.travel if 0 <= now-item["observed"] < 7*86400]
+    connection.send_result(msg["id"], {"rows": rows, "ttl": max(0,cache[0]+900-now) if rows else 0})

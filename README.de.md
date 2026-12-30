@@ -4,13 +4,13 @@
 
 Mobile Fuel Stations sucht rund um ein Fahrzeug oder einen festen Standort nach Tankstellen. Du stellst den Suchradius einmal ein. Die Integration bestimmt bei jeder Suche lokal, welche Länder der Kreis berührt. Bei Saarbrücken können dadurch schon vor dem Grenzübertritt deutsche und französische Angebote erscheinen.
 
-**Entwicklungsversion 1.0.0a5.** Die letzte veröffentlichte Version v0.8.10 hat noch die bisherige Anbieterwahl. Die Hinweise unten gelten für den Entwicklungszweig.
+**Entwicklungsversion 1.0.0a6.** Die letzte veröffentlichte Version v0.8.10 hat noch die bisherige Anbieterwahl. Die Hinweise unten gelten für den Entwicklungszweig.
 
-## Warum NaKordoni entfällt
+## NaKordoni
 
-Für die geplante Nutzung auf Reisen wäre ein kostenpflichtiger NaKordoni-Zugang nötig. Deshalb entfällt dieser Anbieter. Beim bisherigen Zugang hing die Abdeckung von den für das jeweilige Konto freigegebenen Märkten und dem verfügbaren Abrufkontingent ab. Für zwei bewegliche Fahrzeuge waren darum eine zusätzliche Anmeldung, Berechtigungsprüfungen und eine eigene Quotenverwaltung nötig. Wir bevorzugen eine automatische Suche über länderspezifische Quellen. Die Änderung ist eine Projektentscheidung. Die Preisänderung bei Petromap ist ein separates Thema.
+**NaKordoni ist im [Entwicklungszweig](https://github.com/balronu/ha-mobile-fuel-stations/tree/dev/europe-1.0) wieder verfügbar.** Die Preisumstellung im Januar 2027 betrifft Petromap. [NaKordoni Explorer](https://nakordoni.eu/en/developers/signup) bietet ein kostenloses Kontingent mit verzögerten Daten für freigegebene Märkte.
 
-NaKordoni entfällt einschließlich API-Key-Feld, OAuth-Anmeldung, Ersatzabruf, Prüfaktion und Kontosensoren. Beim Wechsel auf das neue Konfigurationsschema entfernt die Migration die zugehörigen lokalen Anmeldedaten aus den Mobile-Fuel-Stations-Einträgen. Das externe Konto bleibt bestehen. Wer bisher ausschließlich diese Quelle nutzte, benötigt für deutsche Preise einen eigenen Tankerkönig-Schlüssel. In manchen Ländern entfallen bisherige Stationsangebote.
+Gib unter Mobile Tankstellen → Optionen je Fahrzeug den persönlichen API-Key ein und erlaube die Standortübermittlung. Frühere Vorabversionen haben lokale Zugangsdaten entfernt. In diesem Fall den Schlüssel erneut hinterlegen. Diese Version unterstützt den API-Key, kein OAuth. Deutschland bleibt bei Tankerkönig. Fehlen passende Angebote im Ausland, prüft die Integration zuerst die Kontofreigabe. Danach sendet sie Koordinaten, Radius und die Sorte der Preissortierung, auch in Grenzgebieten. Pro Schlüssel erfolgt höchstens eine Suche je 15 Minuten. Die kombinierte Karte 2.1.3 zeigt die Angebote separat mit Zeitstempel. Sie gelangen weder in den Recorder noch in Prognosen. [Nutzungsbedingungen](https://nakordoni.eu/en/p/developer_api_terms).
 
 ## Einrichtung
 
@@ -65,6 +65,3 @@ Bewegungsschwelle, Abrufintervall und Wartezeiten können die Anzeige nach einem
 
 Die Kennungen der Übersicht und der Stationsplätze bleiben erhalten. Die drei Kontosensoren pro bisherigem NaKordoni-Profil entfallen. Entferne Verweise auf diese Sensoren aus eigenen Karten und Automationen. Für eine vollständige Rückkehr zur vorherigen Version sind die passende Konfigurationssicherung und die alte Komponentenversion erforderlich. Die Migration stellt entfernte Zugangsdaten bei einem Downgrade nicht wieder her.
 
-### Kompatibilität mit SmartCamper 2.0.0
-
-Beim gemeinsamen Start entfernt Mobile Fuel Stations den ungenutzten NaKordoni-Platzhalter aus dem laufenden Formular und der Diagnoseliste des alten Tankassistenten. Seine Dateien und gespeicherten Einstellungen bleiben unverändert. Läuft der alte Tankassistent allein, kann sein ursprüngliches Feld wieder erscheinen.

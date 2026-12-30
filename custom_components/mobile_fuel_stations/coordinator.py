@@ -18,6 +18,7 @@ from .const import (DOMAIN, ADAPTIVE_CITY_INTERVAL, ADAPTIVE_COUNTRY_ROAD_INTERV
 from .country_policy import markets
 from .country_resolver import load_countries
 from .country_search import collect
+from .travel import refresh as refresh_travel
 
 _LOGGER = logging.getLogger(__name__)
 _MAX_GPS_AGE = timedelta(minutes=10)
@@ -120,6 +121,7 @@ class MobileFuelStationsCoordinator(DataUpdateCoordinator):
         interval = timedelta(minutes=max(5,int(self.options.get("update_interval",15))))
         super().__init__(hass, _LOGGER, name=DOMAIN, config_entry=entry,
                          update_interval=None if self.is_manual else interval)
+        self.travel = []
         self.session = async_get_clientsession(hass)
         self.provider_modes = self.options.get("provider_modes",())
         fuels = self.options.get("fuel_types") or self.options.get("fuel_type","diesel")
@@ -211,6 +213,8 @@ class MobileFuelStationsCoordinator(DataUpdateCoordinator):
         return ADAPTIVE_MOTORWAY_INTERVAL
 
     def clear(self, reason):
+        self.travel = []
+        self.travel_cache = None
         self.stations = []
         self.nearest_station = self.cheapest_station = self._cache_provider = None
         self.cheapest_stations = {}
@@ -236,6 +240,11 @@ class MobileFuelStationsCoordinator(DataUpdateCoordinator):
         if not self.countries or self.stopped:
             return self.clear("no_country")
         rows = await collect(self,fix.position,radius)
+        try:
+            await refresh_travel(self, rows, fix.position, radius, haversine_km)
+        except Exception as exc:
+            self.travel = []
+            self.sources["nakordoni"] = type(exc).__name__
         current = self.sample()
         if self.stopped or not current or haversine_km(fix.position,current.position) > .8:
             return self.clear("location_changed")

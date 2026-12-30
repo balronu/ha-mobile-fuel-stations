@@ -2,15 +2,15 @@
 
 [Deutsch](README.md) · **English** · [v0.8.10 guide](https://github.com/balronu/ha-mobile-fuel-stations/blob/v0.8.10/README.en.md)
 
-**Development version 1.0.0a5.** The current published release v0.8.10 retains its original provider selection. This guide describes the development branch.
+**Development version 1.0.0a6.** The current published release v0.8.10 retains its original provider selection. This guide describes the development branch.
 
 Mobile Fuel Stations automatically checks which countries intersect the search circle around a tracker or fixed location. Near Saarbrücken this can include both German and French stations before crossing the border.
 
-## Why NaKordoni was removed
+## NaKordoni
 
-The project excludes NaKordoni because it would require paid access for the intended travel use. Available markets depended on account permissions and remaining request quotas. Supporting multiple vehicles required an extra sign-in, permission checks and quota management. The project now prioritises automatic country-specific sources. This decision is separate from Petromap pricing.
+**NaKordoni is available again in the [development branch](https://github.com/balronu/ha-mobile-fuel-stations/tree/dev/europe-1.0).** The January 2027 pricing notice concerns Petromap. [NaKordoni Explorer](https://nakordoni.eu/en/developers/signup) offers limited, delayed data for approved markets.
 
-The new configuration removes the NaKordoni key field, OAuth login, fallback, probe action and account sensors. Migration clears associated credentials from local Mobile Fuel Stations entries. It leaves external accounts untouched. Former users of this source alone need a separate German key. Station coverage may decrease in some countries.
+In Mobile Fuel Stations options enter your personal API key and enable location sharing per vehicle. Earlier previews removed credentials. A previously removed key must be entered again. This version supports API keys only. Germany stays on Tankerkönig. For unmatched foreign markets the integration checks account access first, then sends coordinates, radius and the price-sort fuel, even near borders. One search per key per 15 minutes. Keep the 2.1.3 combined card installed to see timestamped offers separately. No price data enters Recorder or forecasts. [Terms](https://nakordoni.eu/en/p/developer_api_terms).
 
 ## Setup
 
@@ -55,7 +55,7 @@ radius: 15
 
 For installations already running **both** Mobile Fuel Stations and SmartCamper Fuel 2.0.0, the [combined card](dashboard/smartcamper-fuel-combined.js) groups vehicle results, price history and the European comparison by fuel. The interface is German. A forecast without a recommendation to wait has no highlighted window. The separate SmartCamper backend is required and is not included in this download.
 
-Copy the file to `/config/www/smartcamper-fuel-combined.js`. Change the existing SmartCamper module URL to `/local/smartcamper-fuel-combined.js?v=2.1.2`, then reload. Use only one resource for this card type. Save your old URL and card configuration for rollback.
+Copy the file to `/config/www/smartcamper-fuel-combined.js`. Change the existing SmartCamper module URL to `/local/smartcamper-fuel-combined.js?v=2.1.3`, then reload. Use only one resource for this card type. Save your old URL and card configuration for rollback.
 
 ```yaml
 type: custom:smartcamper-fuel-card
@@ -75,7 +75,7 @@ e10:
     navigation: true
 ```
 
-Card 2.1.2 includes a visual editor for each fuel profile. Select its overview sensor. Replace both example sensor IDs. Mixed or uncertain opening states disable ranking badges. If all home stations are closed, the card lists their names when device mappings are available. The center label describes the forecast location. It does not configure tracking. Use top-level `only: diesel` and `dark: true` for the motorhome. Optional `level_entity` (%) and `range_entity` (km) feed the E10 reserve warning. Use `fixed` for an existing Tankerkönig card configuration.
+Card 2.1.3 includes a visual editor for each fuel profile. Select its overview sensor. Replace both example sensor IDs. Mixed or uncertain opening states disable ranking badges. If all home stations are closed, the card lists their names when device mappings are available. The center label describes the forecast location. It does not configure tracking. Use top-level `only: diesel` and `dark: true` for the motorhome. Optional `level_entity` (%) and `range_entity` (km) feed the E10 reserve warning. Use `fixed` for an existing Tankerkönig card configuration.
 
 ## Privacy and troubleshooting
 
@@ -85,6 +85,3 @@ Country selection runs locally. Configured German and Austrian position-based pr
 
 Overview and station slot IDs are retained. The three account sensors per former NaKordoni profile disappear. Review custom automations and dashboards. For rollback restore the matching configuration backup and previous component version together.
 
-### SmartCamper 2.0.0 compatibility
-
-When the two integrations start together, the legacy companion form and diagnostic catalogue drop the retired provider's unused placeholder for that session. No companion files or stored settings are edited. Running the old companion alone can show its original placeholder again.
