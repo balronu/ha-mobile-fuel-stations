@@ -38,7 +38,7 @@
           "petromap_api_key": "Diesel and E5. Leave blank to keep your existing key. Entering a key alone does not start requests.",
           "petromap_privacy_accepted": "Only with a valid key when the search radius touches Austria. Charges may apply.",
           "nakordoni_api_key": "Enter your own key. Leave blank to keep it. Explorer has quotas and delayed data.",
-          "nakordoni_privacy_accepted": "For uncovered approved foreign markets, including border areas. Shares coordinates, radius and grade. Offers appear separately in the SmartCamper card."
+          "nakordoni_privacy_accepted": "Free station prices first per country and fuel. Missing coverage triggers NaKordoni for approved foreign markets, including near borders. Shares coordinates, radius and grade. Petromap is skipped."
         }
       }
     },
@@ -88,7 +88,7 @@
           "petromap_api_key": "Diesel and E5. Leave blank to keep your existing key. Entering a key alone does not start requests.",
           "petromap_privacy_accepted": "Only with a valid key when the search radius touches Austria. Charges may apply.",
           "nakordoni_api_key": "Enter your own key. Leave blank to keep it. Explorer has quotas and delayed data.",
-          "nakordoni_privacy_accepted": "For uncovered approved foreign markets, including border areas. Shares coordinates, radius and grade. Offers appear separately in the SmartCamper card."
+          "nakordoni_privacy_accepted": "Free station prices first per country and fuel. Missing coverage triggers NaKordoni for approved foreign markets, including near borders. Shares coordinates, radius and grade. Petromap is skipped."
         }
       }
     },

@@ -111,3 +111,38 @@ class CountryTest(IsolatedAsyncioTestCase):
         owner = SimpleNamespace(options={"nakordoni_api_key":"test"})
         await refresh(owner,[],(50,5),15,None)
         self.assertFalse(owner.travel)
+
+    def test_free_coverage_per_grade_and_country(self):
+        from country_test.travel import missing_grades
+        owner = SimpleNamespace(countries={"DE","FR","DK","NL"}, options={"sort_fuel":"e10"},
+            fuel_types=["e10","e5"], free_display={("DK","e10")})
+        row = SimpleNamespace(country_code="FR", fuel_type="e10", price=1.6,
+                              price_stale=False, is_open=True)
+        self.assertEqual(missing_grades(owner,[row]), {"e10":{"NL"},"e5":{"FR","DK","NL"}})
+        row.is_open = False
+        self.assertIn("FR",missing_grades(owner,[row])["e10"])
+        row.is_open = True
+        row.price_stale = True
+        self.assertIn("FR",missing_grades(owner,[row])["e10"])
+        owner.countries = {"DE"}
+        self.assertFalse(missing_grades(owner,[row]))
+
+    async def test_uncovered_market_with_two_fuels(self):
+        from country_test.travel import refresh
+        from country_test.const import DOMAIN
+        owner = SimpleNamespace(countries={"NL"}, options={"nakordoni_api_key":"test",
+            "nakordoni_privacy_accepted":True,"sort_fuel":"e10","station_count":5},
+            fuel_types=["e5","e10"], session=None, stopped=False, sources={},
+            hass=SimpleNamespace(data={DOMAIN:{}}))
+        with patch("country_test.travel.NakordoniProvider") as factory, patch(
+                "country_test.travel.asyncio.sleep", AsyncMock()):
+            client = factory.return_value
+            client.last_response_metadata = None
+            client.async_get_account_usage = AsyncMock(return_value=SimpleNamespace(
+                markets_approved=("NL",),fuel=SimpleNamespace(remaining=10)))
+            client.async_search = AsyncMock(return_value=[])
+            await refresh(owner,[],(52,5),15,None)
+            self.assertEqual([call.args[0].fuel_type for call in client.async_search.await_args_list],
+                             ["e10","e5"])
+            await refresh(owner,[],(52,5),15,None)
+            self.assertEqual(client.async_search.await_count,2)

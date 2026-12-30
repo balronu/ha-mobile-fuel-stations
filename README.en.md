@@ -2,7 +2,7 @@
 
 [Deutsch](README.md) · **English** · [v0.8.10 guide](https://github.com/balronu/ha-mobile-fuel-stations/blob/v0.8.10/README.en.md)
 
-**Development version 1.0.0a6.** The current published release v0.8.10 retains its original provider selection. This guide describes the development branch.
+**Development version 1.0.0a7.** The current published release v0.8.10 retains its original provider selection. This guide describes the development branch.
 
 Mobile Fuel Stations automatically checks which countries intersect the search circle around a tracker or fixed location. Near Saarbrücken this can include both German and French stations before crossing the border.
 
@@ -10,7 +10,7 @@ Mobile Fuel Stations automatically checks which countries intersect the search c
 
 **NaKordoni is available again in the [development branch](https://github.com/balronu/ha-mobile-fuel-stations/tree/dev/europe-1.0).** The January 2027 pricing notice concerns Petromap. [NaKordoni Explorer](https://nakordoni.eu/en/developers/signup) offers limited, delayed data for approved markets.
 
-In Mobile Fuel Stations options enter your personal API key and enable location sharing per vehicle. Earlier previews removed credentials. A previously removed key must be entered again. This version supports API keys only. Germany stays on Tankerkönig. For unmatched foreign markets the integration checks account access first, then sends coordinates, radius and the price-sort fuel, even near borders. One search per key per 15 minutes. Keep the 2.1.3 combined card installed to see timestamped offers separately. No price data enters Recorder or forecasts. [Terms](https://nakordoni.eu/en/p/developer_api_terms).
+In Mobile Fuel Stations options enter your personal API key and enable location sharing per vehicle. Earlier previews removed credentials. A previously removed key must be entered again. This version supports API keys only. Germany stays on Tankerkönig. Free matching station prices take priority per foreign country and fuel. NaKordoni fills gaps including outages, stale prices and closed stations. It is the primary source where no free feed exists. Country averages do not count as station quotes. After checking market access, the integration sends coordinates and radius up to once per key and fuel every 15 minutes, including near borders. Enabling NaKordoni bypasses Petromap. Keep the 2.1.3 combined card installed to see timestamped offers separately. No price data enters Recorder or forecasts. [Terms](https://nakordoni.eu/en/p/developer_api_terms).
 
 ## Setup
 

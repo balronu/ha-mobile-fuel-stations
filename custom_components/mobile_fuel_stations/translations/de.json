@@ -38,7 +38,7 @@
           "petromap_api_key": "Diesel und E5. Leer lassen behält den bisherigen Schlüssel. Die Eingabe allein löst keinen Abruf aus.",
           "petromap_privacy_accepted": "Nur mit gültigem Zugang und wenn der Suchradius Österreich berührt. Je nach Vertrag können Kosten entstehen.",
           "nakordoni_api_key": "Eigenen API-Key eintragen. Leer lassen behält den Schlüssel. Explorer liefert begrenzte, verzögerte Daten.",
-          "nakordoni_privacy_accepted": "Nur bei Versorgungslücken in freigegebenen Auslandsmärkten, auch im Grenzgebiet. Übermittelt Koordinaten, Radius und Sorte. Die Reiseangebote erscheinen separat in der SmartCamper-Karte."
+          "nakordoni_privacy_accepted": "Freie Stationspreise zuerst, je Land und Sorte. Bei Lücken oder ohne freie Quelle sendet die Suche Standort, Radius und Sorte an NaKordoni, auch im Grenzgebiet. Nur für freigegebene Auslandsmärkte. Petromap wird dabei übersprungen."
         }
       }
     },
@@ -88,7 +88,7 @@
           "petromap_api_key": "Diesel und E5. Leer lassen behält den bisherigen Schlüssel. Die Eingabe allein löst keinen Abruf aus.",
           "petromap_privacy_accepted": "Nur mit gültigem Zugang und wenn der Suchradius Österreich berührt. Je nach Vertrag können Kosten entstehen.",
           "nakordoni_api_key": "Eigenen API-Key eintragen. Leer lassen behält den Schlüssel. Explorer liefert begrenzte, verzögerte Daten.",
-          "nakordoni_privacy_accepted": "Nur bei Versorgungslücken in freigegebenen Auslandsmärkten, auch im Grenzgebiet. Übermittelt Koordinaten, Radius und Sorte. Die Reiseangebote erscheinen separat in der SmartCamper-Karte."
+          "nakordoni_privacy_accepted": "Freie Stationspreise zuerst, je Land und Sorte. Bei Lücken oder ohne freie Quelle sendet die Suche Standort, Radius und Sorte an NaKordoni, auch im Grenzgebiet. Nur für freigegebene Auslandsmärkte. Petromap wird dabei übersprungen."
         }
       }
     },

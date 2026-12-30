@@ -70,6 +70,10 @@ def existing(hass, entity, grade, radius):
     return None
 
 
+FREE_PROVIDERS = {"fr_dgccrf", "fr_json", "es_miteco", "it_mimit", "si_nap",
+                  "dk_ok", "dk_oil", "dk_shell", "ro_am"}
+
+
 def existing_rows(owner,radius):
     batches = []
     for fuel in owner.fuel_types:
@@ -79,11 +83,17 @@ def existing_rows(owner,radius):
         profile, view = matched
         for row in profile["rows"]:
             if (row["country"] == "DE" or row["country"] not in owner.countries
-                    or row["provider"] not in {"fr_dgccrf","fr_json","es_miteco","it_mimit","si_nap"}
-                    or row["grade"] != GRADES[fuel] or row["storage"] != "open"
-                    or row["stale"] or row["distance"] > radius or row["service"]):
+                    or row["provider"] not in FREE_PROVIDERS
+                    or row["grade"] != GRADES[fuel] or row["storage"] not in ("open","live")
+                    or row["stale"] or not 0 <= row["distance"] <= radius or row["service"]
+                    or not row.get("amount") or row["amount"] <= 0 or not row.get("currency")):
                 continue
             owner.sources[row["provider"]] = "cache"
+            if row["storage"] == "live":
+                # These quotes remain exclusively in the companion's Europe dialog.
+                if row["open"] is not False:
+                    owner.free_display.add((row["country"], fuel))
+                continue
             batches.append(Station(row["id"],row["name"],"",row["amount"],row["distance"],
                 row["open"],row["address"],"","","",*row["location"],currency=row["currency"],
                 country_code=row["country"],provider=row["provider"],fuel_type=fuel,
@@ -94,14 +104,18 @@ def existing_rows(owner,radius):
 async def collect(owner, point, radius):
     from .public_prices import FEEDS, national
     results = []
-    if owner.countries.intersection({"FR","ES","IT","SI"}):
+    owner.free_display = set()
+    if owner.countries.intersection({"FR","ES","IT","SI","DK","RO"}):
         try:
             results = existing_rows(owner,radius)
         except (AttributeError, KeyError, TypeError, ValueError):
             owner.sources["local"] = "incompatible"
-    jobs = {p:search_local(owner,p,point,radius) for p in sorted(route(owner.countries,owner.options))}
+    local = route(owner.countries,owner.options)
+    if owner.options.get("nakordoni_api_key") and owner.options.get("nakordoni_privacy_accepted"):
+        local.discard("petromap")
+    jobs = {p:search_local(owner,p,point,radius) for p in sorted(local)}
     for country in owner.countries.intersection(FEEDS):
-        if not set(owner.fuel_types).issubset({s.fuel_type for s in results if s.country_code == country}):
+        if not set(owner.fuel_types).issubset({s.fuel_type for s in results if s.country_code == country and s.is_open is not False}):
             jobs[FEEDS[country][0]] = national(owner,country,point,radius)
     batches = await asyncio.gather(*jobs.values(), return_exceptions=True)
     for key,batch in zip(jobs,batches,strict=True):
@@ -110,7 +124,7 @@ async def collect(owner, point, radius):
         if isinstance(batch,Exception):
             owner.sources[key] = type(batch).__name__
         elif batch:
-            countries = {s.country_code for s in batch}
-            results = [s for s in results if s.country_code not in countries]
+            replaced = {(s.country_code,s.fuel_type) for s in batch}
+            results = [s for s in results if (s.country_code,s.fuel_type) not in replaced]
             results.extend(batch)
     return results

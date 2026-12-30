@@ -4,13 +4,13 @@
 
 Mobile Fuel Stations sucht rund um ein Fahrzeug oder einen festen Standort nach Tankstellen. Du stellst den Suchradius einmal ein. Die Integration bestimmt bei jeder Suche lokal, welche Länder der Kreis berührt. Bei Saarbrücken können dadurch schon vor dem Grenzübertritt deutsche und französische Angebote erscheinen.
 
-**Entwicklungsversion 1.0.0a6.** Die letzte veröffentlichte Version v0.8.10 hat noch die bisherige Anbieterwahl. Die Hinweise unten gelten für den Entwicklungszweig.
+**Entwicklungsversion 1.0.0a7.** Die letzte veröffentlichte Version v0.8.10 hat noch die bisherige Anbieterwahl. Die Hinweise unten gelten für den Entwicklungszweig.
 
 ## NaKordoni
 
 **NaKordoni ist im [Entwicklungszweig](https://github.com/balronu/ha-mobile-fuel-stations/tree/dev/europe-1.0) wieder verfügbar.** Die Preisumstellung im Januar 2027 betrifft Petromap. [NaKordoni Explorer](https://nakordoni.eu/en/developers/signup) bietet ein kostenloses Kontingent mit verzögerten Daten für freigegebene Märkte.
 
-Gib unter Mobile Tankstellen → Optionen je Fahrzeug den persönlichen API-Key ein und erlaube die Standortübermittlung. Frühere Vorabversionen haben lokale Zugangsdaten entfernt. In diesem Fall den Schlüssel erneut hinterlegen. Diese Version unterstützt den API-Key, kein OAuth. Deutschland bleibt bei Tankerkönig. Fehlen passende Angebote im Ausland, prüft die Integration zuerst die Kontofreigabe. Danach sendet sie Koordinaten, Radius und die Sorte der Preissortierung, auch in Grenzgebieten. Pro Schlüssel erfolgt höchstens eine Suche je 15 Minuten. Die kombinierte Karte 2.1.3 zeigt die Angebote separat mit Zeitstempel. Sie gelangen weder in den Recorder noch in Prognosen. [Nutzungsbedingungen](https://nakordoni.eu/en/p/developer_api_terms).
+Gib unter Mobile Tankstellen → Optionen je Fahrzeug den persönlichen API-Key ein und erlaube die Standortübermittlung. Frühere Vorabversionen haben lokale Zugangsdaten entfernt. In diesem Fall den Schlüssel erneut hinterlegen. Diese Version unterstützt den API-Key, kein OAuth. Deutschland bleibt bei Tankerkönig. Pro Auslandsmarkt und Kraftstoff haben passende freie Stationspreise Vorrang. Bei Ausfall, veralteten Daten, ausschließlich geschlossenen Stationen oder fehlender Sorte springt NaKordoni ein. Ohne freie Stationsquelle ist es die erste Wahl. Landesmittel zählen nicht als Stationspreise. Die Freigabe des Kontos wird vor der Standortübermittlung geprüft. Pro Schlüssel und Sorte erfolgt höchstens eine Suche je 15 Minuten mit Koordinaten und Radius, auch in Grenzgebieten. Bei aktiviertem NaKordoni bleibt Petromap außen vor. Die kombinierte Karte 2.1.3 zeigt die Angebote separat mit Zeitstempel. Sie gelangen weder in den Recorder noch in Prognosen. [Nutzungsbedingungen](https://nakordoni.eu/en/p/developer_api_terms).
 
 ## Einrichtung
 
