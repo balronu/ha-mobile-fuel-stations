@@ -51,7 +51,7 @@ radius: 15
 
 For installations already running **both** Mobile Fuel Stations and SmartCamper Fuel 2.0.0, the [combined card](dashboard/smartcamper-fuel-combined.js) groups vehicle results, price history and the European comparison by fuel. The interface is German. A forecast without a recommendation to wait has no highlighted window. The separate SmartCamper backend is required and is not included in this download.
 
-Copy the file to `/config/www/smartcamper-fuel-combined.js`. Change the existing SmartCamper module URL to `/local/smartcamper-fuel-combined.js?v=2.1.1`, then reload. Use only one resource for this card type. Save your old URL and card configuration for rollback.
+Copy the file to `/config/www/smartcamper-fuel-combined.js`. Change the existing SmartCamper module URL to `/local/smartcamper-fuel-combined.js?v=2.1.2`, then reload. Use only one resource for this card type. Save your old URL and card configuration for rollback.
 
 ```yaml
 type: custom:smartcamper-fuel-card
@@ -71,7 +71,7 @@ e10:
     navigation: true
 ```
 
-Card 2.1.1 adds a visual editor for each fuel profile. Select its overview sensor. Replace both example sensor IDs. The center label describes the forecast location. It does not configure tracking. Use top-level `only: diesel` and `dark: true` for the motorhome. Optional `level_entity` (%) and `range_entity` (km) feed the E10 reserve warning. Use `fixed` for an existing Tankerkönig card configuration.
+Card 2.1.2 includes a visual editor for each fuel profile. Select its overview sensor. Replace both example sensor IDs. Mixed or uncertain opening states disable ranking badges. If all home stations are closed, the card lists their names when device mappings are available. The center label describes the forecast location. It does not configure tracking. Use top-level `only: diesel` and `dark: true` for the motorhome. Optional `level_entity` (%) and `range_entity` (km) feed the E10 reserve warning. Use `fixed` for an existing Tankerkönig card configuration.
 
 ## Privacy and troubleshooting
 

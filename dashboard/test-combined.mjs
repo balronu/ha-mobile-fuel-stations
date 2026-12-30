@@ -32,9 +32,25 @@ let cfg=k === 'car' ? {
 } : {only:'diesel', dark:true, diesel:{nearby:{}}},card=new Card();card.setConfig(cfg);
 const editor=Card.getConfigElement();
 editor.setConfig(cfg);editor.hass={states:{}};await Promise.resolve();
-const nested=editor.shadowRoot.querySelector('mobile-fuel-stations-card-editor');
-nested.ev['config-changed']({stopPropagation(){},detail:{config:{entity:"sensor.nearby",display_mode:"detailed"}}});
+const sensor=editor.shadowRoot.querySelectorAll("select")[1];
+sensor.value="sensor.nearby";
+sensor.onchange();
 if(editor.saved.diesel.nearby.entity!=="sensor.nearby" || editor.saved.fixed!==cfg.fixed || editor.saved.e10!==cfg.e10) throw Error("editor");
+editor.hass={states:{"sensor.nearby":{attributes:{station_entities:["sensor.one"],fuel_types:["diesel"]}}}};
+if(sensor.value!=="sensor.nearby" || !sensor.nodes.some(n=>n.value===sensor.value && n.selected)) throw Error("selection");
+const probe=new Card();
+probe.setConfig({diesel:editor.saved.diesel,only:"diesel",fixed:{stations:["a"]}});
+probe.hass={entities:{"binary_sensor.home":{device_id:"a",platform:"tankerkoenig"}},states:{
+ "binary_sensor.home":{state:"off",attributes:{friendly_name:"Example Status"}},
+ "sensor.nearby":{state:"1",attributes:{station_entities:["sensor.one"]}},
+ "sensor.one":{attributes:{is_open:false}}
+}};
+const [mobile,fixed]=probe.shadowRoot.all().filter(n=>n.className==="stations");
+for(const group of [mobile,fixed]) {group.open=true;group.ev.toggle()}
+if(mobile.nodes.at(-1).config.show_badges!==false || !fixed.all().some(n=>n.textContent==="Example"))throw Error("closed");
+probe.hass={...probe.ha,states:{...probe.ha.states,"sensor.one":{attributes:{is_open:true}}}};
+await Promise.resolve();
+if(probe.stationStatus("diesel")!=="open" || probe.childrenByKey.get("diesel").config.show_badges===false) throw Error("reopened");
 let a={quality:'Aktuell',forecast:1.64,window_start:Date.now()/1000+1200,window_end:Date.now()/1000+9600,saving:2.03,liters:45,confidence:"Mittel"};
 let states={};let set=(state,level)=>{states['sensor.smartcamper_fuel_e10_recommendation']={state,attributes:a};states[cfg.level_entity]={state:level,attributes:{unit_of_measurement:'%'}};card.hass={states,callWS:()=>{}}}
 set("Grau","15");let all=()=>card.shadowRoot.all();let txt=()=>all().map(n=>n.textContent).join('|');

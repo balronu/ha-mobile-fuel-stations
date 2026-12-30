@@ -95,6 +95,8 @@ const styles = `
   th,td{text-align:left;padding:5px 3px;border-bottom:1px solid #eef0f4;overflow-wrap:anywhere}
   a{color:#34235c;font-weight:620}
   .offers:has(>section:only-child){grid-template-columns:1fr}
+  .stations :is(mobile-fuel-stations-card,tankerkoenig-card){display:block;--card-background-color:#fff;--ha-card-background:#fff;--primary-text-color:#17212f;--secondary-text-color:#46566c;--primary-color:#126598;--divider-color:#dbe4ed;--text-primary-color:#fff;color-scheme:light}
+  .night .stations :is(mobile-fuel-stations-card,tankerkoenig-card){--card-background-color:#211e18;--ha-card-background:#211e18;--primary-text-color:#fff5e0;--secondary-text-color:#dfcfb4;--primary-color:#ffcb79;--divider-color:#544533;--text-primary-color:#211e18;color-scheme:dark}
   .stations{margin:0;min-width:0;overflow-wrap:anywhere}
   summary{min-height:36px;line-height:1.55;padding:5px 0}
   .night{background:#181714;color:#faf3e6;border-color:#785629}
@@ -438,6 +440,28 @@ class SmartcamperFuelCard extends HTMLElement {
     this.resize?.disconnect();
   }
 
+  stationStatus(key) {
+    if (key === "fixed") {
+      const ids = this.config.fixed?.stations || [];
+      if (!ids.length) return "";
+      const devices = new Set(ids);
+      const statuses = Object.entries(this.ha.entities || {}).filter(([id,entry]) =>
+        id.startsWith("binary_sensor.") && devices.has(entry.device_id) && entry.platform === "tankerkoenig");
+      const closed = new Map();
+      for (const [id,entry] of statuses) {
+        const state = this.ha.states[id];
+        if (state?.state === "off") closed.set(entry.device_id,(state.attributes.friendly_name || id).replace(/\s+Status$/i,"").replace(/\s+None\b/g,""));
+      }
+      return ids.every(id=>closed.has(id)) ? ids.map(id=>closed.get(id)) : null;
+    }
+    const a = this.ha.states[this.config[key]?.nearby?.entity]?.attributes;
+    if (!a?.station_entities?.length) return "";
+    if (a.data_stale || a.last_update_success === false) return "stale";
+    const flags = a.station_entities.map(id=>this.ha.states[id]?.attributes?.is_open);
+    if (flags.every(x=>x===false)) return "closed";
+    return flags.every(x=>x===true) ? "open" : "mixed";
+  }
+
   set hass(hass) {
     this.ha = hass;
     const availability = this.profiles.map(({id}) => {
@@ -445,7 +469,10 @@ class SmartcamperFuelCard extends HTMLElement {
       if (!entity) return "unset";
       return this.ha.states[entity] && !["unavailable","unknown"].includes(this.ha.states[entity].state) ? "ready" : "missing";
     }).join(",");
-    const changed = this.availability !== availability;
+    const mode = JSON.stringify([...this.profiles.map(({id})=>this.stationStatus(id)), this.stationStatus("fixed")]);
+    const changed = this.availability !== availability || mode !== this.mode;
+    if (changed) this.childrenByKey.clear();
+    this.mode = mode;
     this.availability = availability;
     for (const child of this.childrenByKey.values()) child.hass = hass;
     const next = this.profiles.map(({id}) => hass.states[`sensor.smartcamper_fuel_${id}_recommendation`]);
@@ -554,6 +581,15 @@ class SmartcamperFuelCard extends HTMLElement {
         group.append(node("p","Umkreissuche nicht verfügbar. Bitte den Status von Mobile Fuel Stations prüfen.","meta"));
         return;
       }
+      const status = this.stationStatus(key);
+      if (key === "fixed" && Array.isArray(status)) {
+        const list = node("div");
+        list.append(node("p","Alle "+status.length+" Heimatstationen sind geschlossen.","meta"));
+        for (const name of status) list.append(node("p",name));
+        group.append(list);
+        return;
+      }
+      const limited = ["closed","mixed","stale"].includes(status);
       const tag = key === "fixed" ? "tankerkoenig-card" : "mobile-fuel-stations-card";
       const attach = () => {
         if (!group.open || !group.isConnected) return;
@@ -561,11 +597,21 @@ class SmartcamperFuelCard extends HTMLElement {
           let child = this.childrenByKey.get(key);
           if (!child) {
             child = document.createElement(tag);
-            child.setConfig({...config});
+            const options = {...config};
+            if (key === "fixed") options.hide_unavailable_stations = false;
+            if (limited) {
+              options.show_badges = false;
+              options.show_status = true;
+              options.custom_layout = "configured_list";
+              if (options.display_mode === "compact") options.display_mode = "detailed";
+            }
+            child.setConfig(options);
             this.childrenByKey.set(key, child);
           }
           child.hass = this.ha;
-          group.replaceChildren(group.firstElementChild, child);
+          const note = status === "closed" ? "Alle gelisteten Stationen sind geschlossen. Angezeigt werden die zuletzt gemeldeten Preise."
+            : status === "stale" ? "Letzte Meldung ohne aktuelle Bestätigung." : "";
+          group.replaceChildren(group.firstElementChild, ...(note ? [node("p",note,"meta")] : []), child);
         } catch {
           group.append(node("p", "Tankstellenkarte konnte nicht geladen werden."));
         }
@@ -612,8 +658,9 @@ class SmartcamperFuelCard extends HTMLElement {
       }
       if (a.liters) details.append(node("p", `${name} · ${a.liters} Liter · Mindestvorteil ${decimal.format(a.minimum_saving * 100)} ct/L`));
     });
-    details.append(table);
-    if (incomplete.size) {
+    if (table.childElementCount > 1) details.append(table);
+    else details.append(node("p","Noch keine Preisstatistik für die ausgewählten Profile.","meta"));
+    if (table.childElementCount > 1 && incomplete.size) {
       const durations = [...incomplete].sort((a, b) => a - b).join(" / ");
       details.append(node("p", `Für ${durations} Tage wird die Historie noch aufgebaut.`, "meta"));
     }
@@ -720,7 +767,7 @@ class SmartcamperFuelEditor extends HTMLElement {
 
   set hass(value) {
     this.ha = value;
-    for (const child of this.shadowRoot.querySelectorAll("mobile-fuel-stations-card-editor")) child.hass = value;
+    for (const refresh of this.refreshers || []) refresh();
   }
 
   setConfig(config) {
@@ -739,6 +786,7 @@ class SmartcamperFuelEditor extends HTMLElement {
 
   render() {
     const root = this.shadowRoot;
+    this.refreshers = [];
     root.replaceChildren(node("style", `
       :host{display:block;color:var(--primary-text-color);overflow-wrap:anywhere}
       label,details{display:block;margin:12px 0}
@@ -783,21 +831,89 @@ class SmartcamperFuelEditor extends HTMLElement {
       field(panel,"Fahrzeug",this.config[id]?.vehicle || vehicle,vehicle => change({vehicle}));
       field(panel,"Beschriftung des Suchorts",this.config[id]?.center,center => change({center}));
       panel.append(node("p","Der tatsächliche Suchort wird in der Integration festgelegt."));
-      const placeholder = node("p","Der Tankstelleneditor benötigt Mobile Fuel Stations.");
-      panel.append(placeholder);
+      const options = this.config[id]?.nearby || {};
+      const save = (key,value) => change({nearby:{...this.config[id]?.nearby,type:"custom:mobile-fuel-stations-card",[key]:value}});
+      const group = title => {
+        const box = node("details");
+        box.append(node("summary",title));
+        panel.append(box);
+        return box;
+      };
+      const select = (parent,title,key,values,defaultValue) => {
+        const label = node("label",title);
+        const input = node("select");
+        for (const [value,name] of Object.entries(values)) {
+          const option = node("option",name);
+          option.value = value;
+          input.append(option);
+        }
+        input.value = options[key] ?? defaultValue;
+        input.onchange = () => save(key,input.value);
+        label.append(input);
+        parent.append(label);
+        return input;
+      };
+      const checks = (parent,labels) => {
+        for (const [key,label] of Object.entries(labels)) {
+          const row = node("label");
+          const input = node("input");
+          input.type = "checkbox";
+          input.checked = options[key] !== false;
+          input.onchange = () => save(key,input.checked);
+          row.append(input,node("span"," "+label));
+          parent.append(row);
+        }
+      };
+      const sensor = select(panel,"Tankstellenübersicht","entity",{},"");
+      const sensorName = node("p");
+      panel.append(sensorName);
+      let signature;
+      const sync = () => {
+        const current = this.config[id]?.nearby?.entity || "";
+        const choices = new Map([["","Bitte auswählen"]]);
+        for (const [key,state] of Object.entries(this.ha?.states || {})) {
+          const a = state.attributes || {};
+          if (!Array.isArray(a.station_entities) && key !== current) continue;
+          const source = this.ha?.states[a.location_entity]?.attributes?.friendly_name;
+          const label = source || a.friendly_name || key;
+          choices.set(key,label + (a.fuel_types?.length ? " · " + a.fuel_types.join(", ").toUpperCase() : ""));
+        }
+        if (current && !choices.has(current)) choices.set(current,current+" (nicht verfügbar)");
+        const next = JSON.stringify([current,...choices]);
+        if (signature === next) return;
+        signature = next;
+        sensor.replaceChildren();
+        for (const [value,name] of choices) {
+          const item = node("option",name);
+          item.value = value;
+          item.selected = current === value;
+          sensor.append(item);
+        }
+        sensor.value = current;
+        sensorName.textContent = current;
+      };
+      sensor.onchange = () => {save("entity",sensor.value); sync();};
+      this.refreshers.push(sync);
+      sync();
+      select(panel,"Darstellung","display_mode",{compact:"Kompakt",detailed:"Detailliert",custom:"Individuell"},"detailed");
+      const layout = group("Layout und Sortierung");
+      layout.append(node("p","Die individuellen Optionen gelten für die Darstellung „Individuell“."));
+      select(layout,"Layout","custom_layout",{list:"Liste",highlights_list:"Kacheln und Liste",configured_list:"Angepasste Liste"},"list");
+      select(layout,"Sortieren nach","sort_mode",{distance:"Entfernung",price:"Preis"},"distance");
+      select(layout,"Kraftstoff für Preissortierung","sort_fuel",{diesel:"Diesel",e10:"E10",e5:"E5"},id);
+      field(layout,"Sichtbare Tankstellen (0 für alle)",String(options.visible_station_count || 0),v=>save("visible_station_count",Math.max(0,parseInt(v,10)||0)));
+      select(layout,"Namenslänge","name_mode",{full:"Vollständig",short:"Kurz"},"full");
+      select(layout,"Zeilenabstand","density",{normal:"Normal",compact:"Kompakt"},"normal");
+      const header = group("Kopfbereich und Aktualisierung");
+      field(header,"Kartentitel",options.title,v=>save("title",v));
+      checks(header,{show_title:"Titel",show_station_count:"Anzahl",show_radius:"Radius",show_fuel_type:"Kraftstoff",show_last_updated:"Letzte Aktualisierung",show_provider:"Datenquelle",show_fetch_mode:"Abrufmodus",show_diagnostics:"Diagnose",show_refresh:"Aktualisieren"});
+      const fields = group("Tankstellen und Preise");
+      checks(fields,{show_brand_logos:"Markenlogos",show_name:"Name",show_address:"Adresse",show_status:"Öffnungsstatus",show_distance:"Entfernung",show_prices:"Preise",show_fuel_labels:"Kraftstoffbezeichnungen",show_provider_row:"Quelle je Station",show_badges:"Nächste und günstigste Station",show_dividers:"Trennlinien"});
+      field(fields,"Pfad zu Markenlogos",options.logo_path,v=>save("logo_path",v));
+      const nav = group("Navigation");
+      checks(nav,{navigation:"Navigation anzeigen"});
+      select(nav,"Navigation mit","navigation_provider",{auto:"Automatisch",apple:"Apple Karten",google:"Google Maps",waze:"Waze"},"auto");
       root.append(panel);
-      const tag = "mobile-fuel-stations-card-editor";
-      customElements.whenDefined(tag).then(() => {
-        if (!root.contains(panel)) return;
-        const editor = node(tag);
-        if (this.ha) editor.hass = this.ha;
-        editor.setConfig(this.config[id]?.nearby || {});
-        editor.addEventListener("config-changed", event => {
-          event.stopPropagation();
-          change({nearby:{...this.config[id]?.nearby,...event.detail.config,type:"custom:mobile-fuel-stations-card"}});
-        });
-        placeholder.replaceWith(editor);
-      });
     }
     if (this.config.only !== "diesel") {
       const reserve = node("details");
@@ -811,6 +927,6 @@ class SmartcamperFuelEditor extends HTMLElement {
 customElements.define("smartcamper-fuel-editor",SmartcamperFuelEditor);
 window.customCards ??= [];
 if (!window.customCards.some(card => card.type === "smartcamper-fuel-card")) {
-  window.customCards.push({type:"smartcamper-fuel-card",name:"SmartCamper Tankassistent",description:"Fahrzeugpreise, Verlauf und Europa-Vergleich"});
+  window.customCards.push({type:"smartcamper-fuel-card",name:"Tankassistent",description:"Fahrzeugpreise, Verlauf und Europa-Vergleich"});
 }
 
