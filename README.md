@@ -8,7 +8,7 @@ Mobile Fuel Stations sucht rund um ein Fahrzeug oder einen festen Standort nach 
 
 ## Warum NaKordoni entfällt
 
-Beim bisherigen Zugang hing die Abdeckung von den für das jeweilige Konto freigegebenen Märkten und dem verfügbaren Abrufkontingent ab. Für zwei bewegliche Fahrzeuge waren darum eine zusätzliche Anmeldung, Berechtigungsprüfungen und eine eigene Quotenverwaltung nötig. Wir bevorzugen eine automatische Suche über länderspezifische Quellen. Die Änderung ist eine Projektentscheidung. Die Preisänderung bei Petromap ist ein separates Thema.
+Für die geplante Nutzung auf Reisen wäre ein kostenpflichtiger NaKordoni-Zugang nötig. Deshalb entfällt dieser Anbieter. Beim bisherigen Zugang hing die Abdeckung von den für das jeweilige Konto freigegebenen Märkten und dem verfügbaren Abrufkontingent ab. Für zwei bewegliche Fahrzeuge waren darum eine zusätzliche Anmeldung, Berechtigungsprüfungen und eine eigene Quotenverwaltung nötig. Wir bevorzugen eine automatische Suche über länderspezifische Quellen. Die Änderung ist eine Projektentscheidung. Die Preisänderung bei Petromap ist ein separates Thema.
 
 NaKordoni entfällt einschließlich API-Key-Feld, OAuth-Anmeldung, Ersatzabruf, Prüfaktion und Kontosensoren. Beim Wechsel auf das neue Konfigurationsschema entfernt die Migration die zugehörigen lokalen Anmeldedaten aus den Mobile-Fuel-Stations-Einträgen. Das externe Konto bleibt bestehen. Wer bisher ausschließlich diese Quelle nutzte, benötigt für deutsche Preise einen eigenen Tankerkönig-Schlüssel. In manchen Ländern entfallen bisherige Stationsangebote.
 

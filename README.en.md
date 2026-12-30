@@ -8,7 +8,7 @@ Mobile Fuel Stations automatically checks which countries intersect the search c
 
 ## Why NaKordoni was removed
 
-Available markets depended on account permissions and remaining request quotas. Supporting multiple vehicles required an extra sign-in, permission checks and quota management. The project now prioritises automatic country-specific sources. This decision is separate from Petromap pricing.
+The project excludes NaKordoni because it would require paid access for the intended travel use. Available markets depended on account permissions and remaining request quotas. Supporting multiple vehicles required an extra sign-in, permission checks and quota management. The project now prioritises automatic country-specific sources. This decision is separate from Petromap pricing.
 
 The new configuration removes the NaKordoni key field, OAuth login, fallback, probe action and account sensors. Migration clears associated credentials from local Mobile Fuel Stations entries. It leaves external accounts untouched. Former users of this source alone need a separate German key. Station coverage may decrease in some countries.
 
