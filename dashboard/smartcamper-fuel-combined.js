@@ -83,6 +83,7 @@ const styles = `
   figure{min-width:0;margin:auto 0 0;padding-top:12px;border-top:1px solid #dce1ea}
   figcaption{font-weight:680;font-size:14px;margin:0 0 4px}
   canvas{width:100%;height:218px;display:block}
+  .legend[hidden]{display:none}
   .legend{display:flex;flex-wrap:wrap;gap:6px 15px;font-size:12px;margin-top:12px;color:#35465d}
   .legend span::before{content:"";display:inline-block;width:15px;margin-right:5px;vertical-align:middle;border-top:2px solid #087c78}
   .legend .typical::before{border-top:2px dotted #697789}
@@ -410,6 +411,8 @@ class FuelMarketDialog {
 }
 
 class SmartcamperFuelCard extends HTMLElement {
+  static getConfigElement() { return document.createElement("smartcamper-fuel-editor"); }
+  static getStubConfig() { return {type:"custom:smartcamper-fuel-card"}; }
   setConfig(config) {
     this.config = config;
     this.profiles = fuels.filter(f => !config.only || f.id === config.only);
@@ -437,10 +440,17 @@ class SmartcamperFuelCard extends HTMLElement {
 
   set hass(hass) {
     this.ha = hass;
+    const availability = this.profiles.map(({id}) => {
+      const entity = this.config[id]?.nearby?.entity;
+      if (!entity) return "unset";
+      return this.ha.states[entity] && !["unavailable","unknown"].includes(this.ha.states[entity].state) ? "ready" : "missing";
+    }).join(",");
+    const changed = this.availability !== availability;
+    this.availability = availability;
     for (const child of this.childrenByKey.values()) child.hass = hass;
     const next = this.profiles.map(({id}) => hass.states[`sensor.smartcamper_fuel_${id}_recommendation`]);
     const notice = tankNotice(hass.states[this.config.level_entity], hass.states[this.config.range_entity]);
-    if (this.notice === notice && this.states?.every((value, i) => value === next[i])) return;
+    if (!changed && this.notice === notice && this.states?.every((value, i) => value === next[i])) return;
     this.states = next;
     this.notice = notice;
     this.render();
@@ -478,6 +488,7 @@ class SmartcamperFuelCard extends HTMLElement {
         trend.setAttribute("aria-label", a.trend);
         price.append(trend);
       }
+      if (a.price == null && last?.price != null) overview.append(node("p","Zuletzt bestätigter Preis","meta"));
       overview.append(price, node("p", id === "e10" && this.notice && status === "Gelb" ? "Tankreserve beachten" : status === "Grau" && a.quality === "Aktuell" && Number.isFinite(a.forecast) ? "Keine klare Tankempfehlung" : actions[status], `action ${tones[status]}`));
       if (a.station || last?.name) overview.append(node("p", a.station || last.name, "station"));
       const km = a.distance ?? last?.distance;
@@ -495,8 +506,8 @@ class SmartcamperFuelCard extends HTMLElement {
         ? `Der erwartete Vorteil liegt unter ${decimal.format(a.minimum_saving * 100)} ct/L.`
         : a.reason || "Daten werden geladen."));
       if (a.confidence) overview.append(node("p", `Prognosesicherheit · ${a.confidence}`, "meta"));
-      const updated = a.updated ?? last?.confirmed;
-      if (updated) overview.append(node("p", `${last ? "Letzter gültiger Stand" : "Bestätigt"} · ${fmt(date,updated)}`, "meta"));
+      const updated = a.price == null ? last?.confirmed ?? a.updated : a.updated;
+      if (updated) overview.append(node("p", `${a.price == null && last ? "Letzter gültiger Stand" : "Bestätigt"} · ${fmt(date,updated)}`, "meta"));
       if (id === "e10" && this.notice) overview.append(node("p", this.notice, "warning"));
 
       const figure = node("figure");
@@ -505,7 +516,11 @@ class SmartcamperFuelCard extends HTMLElement {
       canvas.setAttribute("role", "img");
       const accessibilityWindow = a.confidence === "Niedrig" ? "Unsicheres Tankzeitfenster ab " : "Günstiges Tankzeitfenster ab ";
       canvas.setAttribute("aria-label", `Preisverlauf für ${name}. ${showWindow ? accessibilityWindow + fmt(date,a.window_start) : "Kein Prognosefenster"}.`);
-      figure.append(canvas);
+      const now = Date.now() / 1000;
+      const hasData = [a.actual, a.typical, a.future].some(points =>
+        points?.some(([t,v]) => t >= now - 86400 && t <= now + (a.future?.length ? 86400 : 0) && Number.isFinite(v)));
+      if (hasData) figure.append(canvas);
+      else figure.replaceChildren(node("p","Noch kein auswertbarer Preisverlauf.","meta"));
       section.append(overview);
       const local = this.config[id]?.nearby;
       if (local) section.append(this.stationList(id, local, "Tankstellen am Fahrzeug"));
@@ -523,6 +538,7 @@ class SmartcamperFuelCard extends HTMLElement {
     [["Beobachtet", ""], ["Historischer Vergleich", "typical"], ["Prognose", "forecast"], ["Tankzeitfenster", "best"]]
       .filter(([, cls]) => cls !== "best" || this.canvases.some(([, a]) => a.window_start != null))
       .forEach(([label, cls]) => legend.append(node("span", label, cls)));
+    if (!offers.querySelector("canvas")) legend.hidden = true;
     card.replaceChildren(node("h2", "SmartCamper Tankassistent"), offers, legend, this.details(expanded));
     if (this.config.fixed) card.append(this.stationList("fixed", this.config.fixed, "Tankstellen der Heimatregion"));
     this.draw();
@@ -533,6 +549,11 @@ class SmartcamperFuelCard extends HTMLElement {
     group.append(node("summary", title));
     const mount = () => {
       if (!group.open || group.childElementCount > 1) return;
+      if (key !== "fixed" && config.entity && (!this.ha.states[config.entity] ||
+          ["unavailable","unknown"].includes(this.ha.states[config.entity].state))) {
+        group.append(node("p","Umkreissuche nicht verfügbar. Bitte den Status von Mobile Fuel Stations prüfen.","meta"));
+        return;
+      }
       const tag = key === "fixed" ? "tankerkoenig-card" : "mobile-fuel-stations-card";
       const attach = () => {
         if (!group.open || !group.isConnected) return;
@@ -540,7 +561,7 @@ class SmartcamperFuelCard extends HTMLElement {
           let child = this.childrenByKey.get(key);
           if (!child) {
             child = document.createElement(tag);
-            child.setConfig({...config, show_title:false});
+            child.setConfig({...config});
             this.childrenByKey.set(key, child);
           }
           child.hass = this.ha;
@@ -606,6 +627,7 @@ class SmartcamperFuelCard extends HTMLElement {
 
   draw() {
     this.canvases?.forEach(([canvas, a]) => {
+      if (!canvas.isConnected) return;
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       if (!w || !h) return;
@@ -690,3 +712,105 @@ class SmartcamperFuelCard extends HTMLElement {
   }
 }
 customElements.define("smartcamper-fuel-card", SmartcamperFuelCard);
+class SmartcamperFuelEditor extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({mode:"open"});
+  }
+
+  set hass(value) {
+    this.ha = value;
+    for (const child of this.shadowRoot.querySelectorAll("mobile-fuel-stations-card-editor")) child.hass = value;
+  }
+
+  setConfig(config) {
+    if (JSON.stringify(this.config) === JSON.stringify(config)) return;
+    this.config = config;
+    this.render();
+  }
+
+  update(patch, rebuild = false) {
+    this.config = {...this.config, ...patch};
+    if (rebuild) this.render();
+    this.dispatchEvent(new CustomEvent("config-changed", {
+      bubbles:true, composed:true, detail:{config:this.config}
+    }));
+  }
+
+  render() {
+    const root = this.shadowRoot;
+    root.replaceChildren(node("style", `
+      :host{display:block;color:var(--primary-text-color);overflow-wrap:anywhere}
+      label,details{display:block;margin:12px 0}
+      select,input:not([type=checkbox]){display:block;width:100%;margin-top:5px;padding:10px;box-sizing:border-box;
+        border:1px solid var(--divider-color,#999);border-radius:8px;font:inherit;background:var(--card-background-color);color:inherit}
+      input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+      summary{cursor:pointer;font-weight:600;line-height:1.5;padding:10px 0}
+      details{border-top:1px solid var(--divider-color,#999)}
+      p{font-size:.9em;color:var(--secondary-text-color)}
+    `));
+    const profiles = node("select");
+    for (const [value,name] of [["both","Beide Fahrzeuge"],["diesel","Nur Diesel"],["e10","Nur Super E10"]]) {
+      const o = node("option",name);
+      o.value = value;
+      profiles.append(o);
+    }
+    profiles.value = this.config.only || "both";
+    profiles.onchange = () => this.update({only:profiles.value === "both" ? undefined : profiles.value},true);
+    const label = node("label","Anzeige");
+    label.append(profiles);
+    const dark = node("input");
+    dark.type = "checkbox";
+    dark.checked = !!this.config.dark;
+    dark.onchange = () => this.update({dark:dark.checked});
+    const theme = node("label");
+    theme.append(dark, node("span"," Dunkle Wohnmobilansicht"));
+    root.append(label,theme);
+    const field = (parent,title,value,save) => {
+      const label = node("label",title);
+      const input = node("input");
+      input.value = value || "";
+      input.onchange = () => save(input.value.trim());
+      label.append(input);
+      parent.append(label);
+    };
+    for (const {id,name,vehicle} of fuels) {
+      if (this.config.only && this.config.only !== id) continue;
+      const panel = node("details");
+      panel.open = !!this.config.only;
+      panel.append(node("summary",name + " · Fahrzeug und Tankstellen"));
+      const change = patch => this.update({[id]:{...this.config[id],...patch}});
+      field(panel,"Fahrzeug",this.config[id]?.vehicle || vehicle,vehicle => change({vehicle}));
+      field(panel,"Beschriftung des Suchorts",this.config[id]?.center,center => change({center}));
+      panel.append(node("p","Der tatsächliche Suchort wird in der Integration festgelegt."));
+      const placeholder = node("p","Der Tankstelleneditor benötigt Mobile Fuel Stations.");
+      panel.append(placeholder);
+      root.append(panel);
+      const tag = "mobile-fuel-stations-card-editor";
+      customElements.whenDefined(tag).then(() => {
+        if (!root.contains(panel)) return;
+        const editor = node(tag);
+        if (this.ha) editor.hass = this.ha;
+        editor.setConfig(this.config[id]?.nearby || {});
+        editor.addEventListener("config-changed", event => {
+          event.stopPropagation();
+          change({nearby:{...this.config[id]?.nearby,...event.detail.config,type:"custom:mobile-fuel-stations-card"}});
+        });
+        placeholder.replaceWith(editor);
+      });
+    }
+    if (this.config.only !== "diesel") {
+      const reserve = node("details");
+      reserve.append(node("summary","Tankreserve · Super E10"));
+      field(reserve,"Füllstandssensor (%)",this.config.level_entity,level_entity => this.update({level_entity}));
+      field(reserve,"Reichweitensensor (km)",this.config.range_entity,range_entity => this.update({range_entity}));
+      root.append(reserve);
+    }
+  }
+}
+customElements.define("smartcamper-fuel-editor",SmartcamperFuelEditor);
+window.customCards ??= [];
+if (!window.customCards.some(card => card.type === "smartcamper-fuel-card")) {
+  window.customCards.push({type:"smartcamper-fuel-card",name:"SmartCamper Tankassistent",description:"Fahrzeugpreise, Verlauf und Europa-Vergleich"});
+}
+

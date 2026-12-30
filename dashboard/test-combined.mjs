@@ -5,30 +5,49 @@ const source = readFileSync(new URL('./smartcamper-fuel-combined.js', import.met
 test('Vehicle lists, single profile, reserve warning and conditional forecast window', async ()=>{
 class E {
  constructor(tag){this.tag=tag;this.nodes=[];this.isConnected=true;this.ev={}}
- append(...n){this.nodes.push(...n)}
- replaceChildren(...n){this.nodes=n}
+ append(...n){n.forEach(x=>x.parent=this);this.nodes.push(...n)}
+ replaceChildren(...n){this.nodes=[];this.append(...n)}
  attachShadow(){return this.shadowRoot=new E('root')}
  get firstElementChild(){return this.nodes[0]}
  get childElementCount(){return this.nodes.length}
  all(){return [this,...this.nodes.flatMap(x=>x.all())]}
  querySelector(q){return this.all().find(n=>n.tag===q||n.tag+"."+n.className===q)}
+ querySelectorAll(q){return this.all().filter(n=>n.tag===q)}
+ contains(el){return this.all().includes(el)}
+ replaceWith(n){this.parent.nodes[this.parent.nodes.indexOf(this)]=n}
+ dispatchEvent(e){this.saved=e.detail.config}
  setAttribute(){}
  addEventListener(k,f){this.ev[k]=f}
  setConfig(c){this.config=c}
 }
-let Card;new Function("HTMLElement","document","customElements",source.replaceAll("export ",""))(E,{createElement:n=>new E(n)},{define:(n,c)=>Card=c,get:()=>E});
+const registry={};
+new Function("HTMLElement","document","customElements","window","CustomEvent",source.replaceAll("export ",""))(
+ E,{createElement:n=>registry[n]?new registry[n]():new E(n)},
+ {define:(n,c)=>registry[n]=c,get:()=>E,whenDefined:()=>Promise.resolve()}, {}, class {constructor(t,o){this.detail=o.detail}});
+const Card=registry["smartcamper-fuel-card"];
 let result=[];
 for(let k of ['car','reisen']){
 let cfg=k === 'car' ? {
   diesel:{nearby:{}}, e10:{nearby:{}}, fixed:{}, level_entity:'sensor.level'
 } : {only:'diesel', dark:true, diesel:{nearby:{}}},card=new Card();card.setConfig(cfg);
+const editor=Card.getConfigElement();
+editor.setConfig(cfg);editor.hass={states:{}};await Promise.resolve();
+const nested=editor.shadowRoot.querySelector('mobile-fuel-stations-card-editor');
+nested.ev['config-changed']({stopPropagation(){},detail:{config:{entity:"sensor.nearby",display_mode:"detailed"}}});
+if(editor.saved.diesel.nearby.entity!=="sensor.nearby" || editor.saved.fixed!==cfg.fixed || editor.saved.e10!==cfg.e10) throw Error("editor");
 let a={quality:'Aktuell',forecast:1.64,window_start:Date.now()/1000+1200,window_end:Date.now()/1000+9600,saving:2.03,liters:45,confidence:"Mittel"};
 let states={};let set=(state,level)=>{states['sensor.smartcamper_fuel_e10_recommendation']={state,attributes:a};states[cfg.level_entity]={state:level,attributes:{unit_of_measurement:'%'}};card.hass={states,callWS:()=>{}}}
 set("Grau","15");let all=()=>card.shadowRoot.all();let txt=()=>all().map(n=>n.textContent).join('|');
+if(all().some(n=>n.tag==="canvas") || !all().find(n=>n.className==="legend").hidden) throw Error("empty history");
 let groups=all().filter(n=>n.className==="stations");
 if(groups.length!==(k==='car'?3:1)||txt().includes('Etwa ')||txt().includes('Günstiges Tankzeitfenster')||card.canvases.some(([,a])=>a.window_start))throw Error(k);
 for(let group of groups){group.open=true;group.ev.toggle();if(!group.nodes[1].config)throw Error('mount')}
 set('Gelb','15');if(txt().includes('Etwa '))throw Error('reserve');
 set('Gelb','55');await Promise.resolve();if((k==='car')!==txt().includes('Etwa ')||all().filter(n=>n.tag.endsWith('-card')&&n.tag!=='ha-card').length!==groups.length)throw Error('reopen');
+if(k==='car'){
+ a.actual=[[Date.now()/1000-60,1.8],[Date.now()/1000-10,1.7]];
+ set("Grau","60");
+ if(!all().some(n=>n.tag==="canvas"))throw Error("history");
+}
 result.push([k,groups.length,card.canvases.length])}
 return result});

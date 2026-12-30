@@ -33,6 +33,8 @@ Die eigenständige Integration hat keine flächendeckenden europäischen Station
 
 ## Dashboard
 
+**Hinweis zum Marketplace** · Wenn der Entwicklungszweig bereits Konfiguration 5 verwendet, kann v0.8.10 die Fahrzeugprofile nicht laden. Überspringe dieses ältere Angebot. Bei einem versehentlichen Wechsel installiere den Zweig erneut und starte Home Assistant neu. Die Profile können erhalten bleiben.
+
 Ersetze die Beispiel-ID durch den Übersichtssensor des gewünschten Fahrzeugs.
 
 ```yaml
@@ -55,7 +57,7 @@ radius: 15
 
 Wer bereits SmartCamper Fuel 2.0.0 und Mobile Fuel Stations betreibt, kann die [kombinierte Karte](dashboard/smartcamper-fuel-combined.js) verwenden. Sie zeigt die Prognose mit Verlauf, die aufklappbare Fahrzeugliste und den Europa-Vergleich je Kraftstoff. Eine Schätzung ohne Warteempfehlung bekommt kein hervorgehobenes Tankfenster. Beide Integrationen bleiben erforderlich. Die Karte verschiebt keine Lerndaten und startet keine eigene Hintergrundsuche.
 
-Kopiere die Datei nach `/config/www/smartcamper-fuel-combined.js`. Ändere die **bestehende** SmartCamper-Kartenressource auf `/local/smartcamper-fuel-combined.js?v=2.1.0` (JavaScript-Modul). Lade die Oberfläche neu. Beide Dateien registrieren denselben Kartentyp, lade deshalb nur eine. Die Kartenversion ist unabhängig von der Integrationsversion. Der SmartCamper-Serverteil ist separat installiert und in diesem Download nicht enthalten.
+Kopiere die Datei nach `/config/www/smartcamper-fuel-combined.js`. Ändere die **bestehende** SmartCamper-Kartenressource auf `/local/smartcamper-fuel-combined.js?v=2.1.1` (JavaScript-Modul). Lade die Oberfläche neu. Beide Dateien registrieren denselben Kartentyp, lade deshalb nur eine. Die Kartenversion ist unabhängig von der Integrationsversion. Der SmartCamper-Serverteil ist separat installiert und in diesem Download nicht enthalten.
 
 ```yaml
 type: custom:smartcamper-fuel-card
@@ -75,7 +77,7 @@ e10:
     navigation: true
 ```
 
-Ersetze beide Beispiel-IDs. `center` beschriftet das Prognosegebiet. Die tatsächliche Position ergibt sich aus der jeweiligen Integration. `only: diesel` und `dark: true` auf oberster Ebene eignen sich für das Wohnmobil. Optional nehmen `level_entity` und `range_entity` die E10-Fahrzeugsensoren in % und km auf. Unter `fixed` lässt sich die Konfiguration einer installierten `custom:tankerkoenig-card` einfügen. Sichere die bisherigen Karten vor dem Ersetzen. Zur Rückkehr die alte Ressourcen-URL und Kartenkonfiguration wiederherstellen.
+Ab Karte 2.1.1 kannst du die Fahrzeuglisten im visuellen Editor konfigurieren. Öffne den jeweiligen Kraftstoff und wähle den Übersichtssensor. Ersetze beide Beispiel-IDs. `center` beschriftet das Prognosegebiet. Die tatsächliche Position ergibt sich aus der jeweiligen Integration. `only: diesel` und `dark: true` auf oberster Ebene eignen sich für das Wohnmobil. Optional nehmen `level_entity` und `range_entity` die E10-Fahrzeugsensoren in % und km auf. Unter `fixed` lässt sich die Konfiguration einer installierten `custom:tankerkoenig-card` einfügen. Sichere die bisherigen Karten vor dem Ersetzen. Zur Rückkehr die alte Ressourcen-URL und Kartenkonfiguration wiederherstellen.
 
 ## Aktualisierung und Datenschutz
 
