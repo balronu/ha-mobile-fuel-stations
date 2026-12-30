@@ -22,7 +22,7 @@ anderen Trackers und liefert Tankstellen, Kraftstoffpreise, Entfernung,
 
 Die Marketplace-Version [v0.8.10](https://github.com/balronu/ha-mobile-fuel-stations/tree/v0.8.10) enthält NaKordoni noch. Ihr Manifest zeigt 0.8.9 an. Die folgende Einrichtung beschreibt diese bisherige Versionsreihe.
 
-**Warum NaKordoni im Entwicklungszweig entfällt.** Für die geplante Nutzung auf Reisen wäre ein kostenpflichtiger NaKordoni-Zugang nötig. Deshalb entfällt dieser Anbieter. Länderfreigaben und Abrufkontingente hingen vom jeweiligen Konto ab. Gerade bei mehreren Fahrzeugen erschwerten die zusätzliche Anmeldung und Quotenverwaltung die automatische Suche auf Reisen. Der [Entwicklungszweig 1.0](https://github.com/balronu/ha-mobile-fuel-stations/tree/dev/europe-1.0) wählt die Quellen anhand aller Länder im Suchradius. Das API-Key-Feld für NaKordoni, die OAuth-Anmeldung, der Ersatzabruf und drei Kontosensoren je aktiviertem Profil entfallen. Die Abdeckung variiert je Land. Die Änderung ist unabhängig von der Preisumstellung bei Petromap.
+**NaKordoni ist im [Entwicklungszweig](https://github.com/balronu/ha-mobile-fuel-stations/tree/dev/europe-1.0) wieder verfügbar.** Die Preisumstellung im Januar 2027 betrifft Petromap. [NaKordoni Explorer](https://nakordoni.eu/en/developers/signup) bietet ein kostenloses Kontingent mit verzögerten Daten für freigegebene Märkte.
 
 Sichere vor einem Test des Entwicklungszweigs die Home-Assistant-Konfiguration. Die Migration entfernt lokale NaKordoni-Zugangsdaten aus Mobile Fuel Stations. Das externe Konto bleibt bestehen. Prüfe eigene Karten und Automationen auf Verweise zu den entfallenden Kontosensoren.
 
