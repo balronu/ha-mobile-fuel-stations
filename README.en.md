@@ -2,7 +2,7 @@
 
 [Deutsch](README.md) · **English** · [v0.8.10 guide](https://github.com/balronu/ha-mobile-fuel-stations/blob/v0.8.10/README.en.md)
 
-**Development version 1.0.0a4.** The current published release v0.8.10 retains its original provider selection. This guide describes the development branch.
+**Development version 1.0.0a5.** The current published release v0.8.10 retains its original provider selection. This guide describes the development branch.
 
 Mobile Fuel Stations automatically checks which countries intersect the search circle around a tracker or fixed location. Near Saarbrücken this can include both German and French stations before crossing the border.
 
@@ -17,13 +17,17 @@ The new configuration removes the NaKordoni key field, OAuth login, fallback, pr
 1. Back up your Home Assistant configuration. Use Marketplace or add [this repository](https://github.com/balronu/ha-mobile-fuel-stations) as a custom integration. The default installation uses the published release.
 2. Under **Settings → Devices & services**, choose an entity with latitude and longitude for each vehicle or fixed location, such as `zone.home`.
 3. Select diesel, E5 or E10, a 1–25 km straight-line radius, station slots and the automatic or manual mode. For moving vehicles enable movement updates.
-4. Enable [Tankerkönig](https://creativecommons.tankerkoenig.de/) for Germany and enter the key in setup. Leaving it blank in options retains an existing key.
+4. Germany automatically uses [Tankerkönig](https://onboarding.tankerkoenig.de/) when a key is present. Leave the field blank in options to retain your key. Re-enter it if you previously disabled the connection.
 
 ## Data coverage
 
-Germany uses Tankerkönig. France uses [public fuel reports](https://transport.data.gouv.fr/datasets/prix-des-carburants-en-france-flux-instantane-v2-amelioree). Spain uses [MITECO](https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/) with the export timestamp and limited E10 coverage. Austria requires previously enabled Petromap access. No subscription is created.
+Germany uses Tankerkönig. France uses [public fuel reports](https://transport.data.gouv.fr/datasets/prix-des-carburants-en-france-flux-instantane-v2-amelioree). Spain uses [MITECO](https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/) with the export timestamp and limited E10 coverage. For Austria, enter a [Petromap v2 key](https://developer.petromap.eu/get-started) and explicitly allow location sharing for diesel and E5. Check pricing first. No subscription is created.
 
 An optional matching SmartCamper profile can show additional data for Denmark, Italy, Slovenia and Romania in the Europe view. Product specificity varies. Romania requires a region. National reference prices stay separate from station prices. Unsupported areas can return no results.
+
+### Other travel accounts
+
+Apply for [MapaPump in Czechia](https://mapapump.cz/api-dokumentace) or [Fuel Finder in the UK](https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email). The separate SmartCamper Fuel provider settings can store credentials. Live access is pending. No key is required for France or Spain.
 
 ## Dashboard
 

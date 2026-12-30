@@ -170,8 +170,12 @@ def form(current):
     return _schema(current, False).extend({
         vol.Optional(CONF_TANKERKOENIG_API_KEY): selector.TextSelector(
             selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
-        vol.Required("enable_de", default=PROVIDER_TANKERKOENIG in current.get(
-            CONF_PROVIDER_MODES, [PROVIDER_TANKERKOENIG])): bool,
+        vol.Optional(CONF_PETROMAP_API_KEY): selector.TextSelector(
+            selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
+        vol.Required(CONF_PETROMAP_PRIVACY_ACCEPTED, default=bool(
+            current.get(CONF_PETROMAP_PRIVACY_ACCEPTED)
+            and PROVIDER_PETROMAP in current.get(CONF_PROVIDER_MODES, ())
+        )): selector.BooleanSelector(),
     })
 
 
@@ -180,8 +184,13 @@ def settings(current, values):
     key = fields.pop(CONF_TANKERKOENIG_API_KEY, "").strip()
     if key:
         fields[CONF_TANKERKOENIG_API_KEY] = key
-    selected = [PROVIDER_TANKERKOENIG] if fields.pop("enable_de") else []
-    if PROVIDER_PETROMAP in current.get(CONF_PROVIDER_MODES, ()):
+    # Keep prior opt-outs private until a key is explicitly supplied again.
+    active = PROVIDER_TANKERKOENIG in current.get(CONF_PROVIDER_MODES, (PROVIDER_TANKERKOENIG,))
+    selected = [PROVIDER_TANKERKOENIG] if key or (active and current.get(CONF_TANKERKOENIG_API_KEY)) else []
+    at_key = fields.pop(CONF_PETROMAP_API_KEY, "").strip()
+    if at_key:
+        fields[CONF_PETROMAP_API_KEY] = at_key
+    if fields.get(CONF_PETROMAP_PRIVACY_ACCEPTED) and (at_key or current.get(CONF_PETROMAP_API_KEY)):
         selected.append(PROVIDER_PETROMAP)
     fields[CONF_PROVIDER_MODES] = selected
     fields[CONF_PROVIDER_MODE] = PROVIDER_AUTO

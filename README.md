@@ -4,7 +4,7 @@
 
 Mobile Fuel Stations sucht rund um ein Fahrzeug oder einen festen Standort nach Tankstellen. Du stellst den Suchradius einmal ein. Die Integration bestimmt bei jeder Suche lokal, welche Länder der Kreis berührt. Bei Saarbrücken können dadurch schon vor dem Grenzübertritt deutsche und französische Angebote erscheinen.
 
-**Entwicklungsversion 1.0.0a4.** Die letzte veröffentlichte Version v0.8.10 hat noch die bisherige Anbieterwahl. Die Hinweise unten gelten für den Entwicklungszweig.
+**Entwicklungsversion 1.0.0a5.** Die letzte veröffentlichte Version v0.8.10 hat noch die bisherige Anbieterwahl. Die Hinweise unten gelten für den Entwicklungszweig.
 
 ## Warum NaKordoni entfällt
 
@@ -17,7 +17,7 @@ NaKordoni entfällt einschließlich API-Key-Feld, OAuth-Anmeldung, Ersatzabruf, 
 1. Sichere die Home-Assistant-Konfiguration. Installiere Mobile Fuel Stations über den Marketplace oder füge [das Repository](https://github.com/balronu/ha-mobile-fuel-stations) als benutzerdefinierte Integration hinzu. Die normale Versionsauswahl installiert den veröffentlichten Stand.
 2. Richte unter **Einstellungen → Geräte & Dienste** ein Profil je Fahrzeug oder Standort ein. Die Entität muss Breiten- und Längengrad liefern. Für einen festen Standort eignet sich `zone.home`.
 3. Wähle Diesel, E5 oder E10, den Radius von 1 bis 25 km Luftlinie und die Anzahl der angezeigten Stationen. Wähle für eine mitfahrende Suche den automatischen Modus mit Bewegungsaktualisierung.
-4. Aktiviere für Deutschland [Tankerkönig](https://creativecommons.tankerkoenig.de/) und hinterlege den Schlüssel nur im Einrichtungsdialog. Im Optionsdialog behält ein leeres Feld den bisherigen Schlüssel bei.
+4. Für Deutschland wird mit hinterlegtem Schlüssel automatisch [Tankerkönig](https://onboarding.tankerkoenig.de/) genutzt. Ein leeres Feld in den Optionen behält den Schlüssel bei. Hast du den Zugang früher deaktiviert, gib den Schlüssel zur Aktivierung erneut ein.
 
 ## Abdeckung
 
@@ -26,10 +26,14 @@ NaKordoni entfällt einschließlich API-Key-Feld, OAuth-Anmeldung, Ersatzabruf, 
 | Deutschland | Tankerkönig für Diesel, E5 und E10. Ein Abruf fasst die Sorten zusammen. |
 | Frankreich | [Amtliche Stationsmeldungen](https://transport.data.gouv.fr/datasets/prix-des-carburants-en-france-flux-instantane-v2-amelioree). Ausfälle, Betriebsschließungen und alte Meldungen werden berücksichtigt. |
 | Spanien | [MITECO](https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/). E10 ist regional selten. Zeitstempel des Exports. |
-| Österreich | Nur bei zuvor ausdrücklich aktiviertem, gültigem Petromap-Zugang. Kein automatischer Neuabschluss. |
+| Österreich | [Petromap v2](https://developer.petromap.eu/get-started) für Diesel und E5. Optionaler Schlüssel und separate Standortfreigabe erforderlich. Tarif prüfen. |
 | Dänemark, Italien, Slowenien, Rumänien | Zusätzliche Daten sind vom optionalen SmartCamper-Profil abhängig. Die Europa-Ansicht unterscheidet generische Sorten und exakte Produkte. Rumänien benötigt eine Region. |
 
 Die eigenständige Integration hat keine flächendeckenden europäischen Stationspreise. Landeswerte aus einem zusätzlich installierten SmartCamper-Profil bleiben getrennt. Sie werden keiner bestimmten Tankstelle zugeordnet. Die optionalen Profilwerte erfordern einen passenden Standort, Radius und Kraftstoff. Ohne nutzbare Quelle bleibt die Stationsanzeige leer oder nicht verfügbar.
+
+### Weitere Reisezugänge
+
+[MapaPump für Tschechien](https://mapapump.cz/api-dokumentace) und [Fuel Finder für das Vereinigte Königreich](https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email) lassen sich beim jeweiligen Anbieter beantragen. Der separate SmartCamper Tankassistent kann die Zugangsdaten unter Anbieter speichern. Der Live-Abruf ist noch nicht freigegeben. Frankreich und Spanien benötigen keinen API-Key.
 
 ## Dashboard
 

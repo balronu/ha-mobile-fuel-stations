@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Mobile Fuel Stations",
-        "description": "Sources follow the search area. Enabling Tankerkönig with a key sends the location for searches in Germany. Leave blank to retain an existing key.",
+        "description": "**Germany** · [Request a Tankerkönig key](https://onboarding.tankerkoenig.de/)\n\n**Austria** · [Set up Petromap v2](https://developer.petromap.eu/get-started) · Check pricing.\n\nFrance and Spain need no key.\n\n**Other destinations** · [Czechia · MapaPump](https://mapapump.cz/api-dokumentace) and [UK · Fuel Finder](https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email). Credentials can be stored in [SmartCamper Fuel](/config/integrations/integration/smartcamper_fuel) under providers. No live retrieval yet.",
         "data": {
           "location_entity": "Vehicle location",
           "radius": "Search radius (km)",
@@ -17,8 +17,9 @@
           "adaptive_updates": "Enable adaptive GPS updates",
           "sort_mode": "Station sorting",
           "sort_fuel": "Price sorting fuel",
-          "tankerkoenig_api_key": "Tankerkönig API-Key (optional)",
-          "enable_de": "Use Tankerkönig in Germany"
+          "tankerkoenig_api_key": "Germany · Tankerkönig API key (optional)",
+          "petromap_api_key": "Austria · Petromap v2 API key (optional)",
+          "petromap_privacy_accepted": "Share location with Petromap for Austria"
         },
         "data_description": {
           "location_entity": "Entity providing the vehicle location.",
@@ -30,7 +31,10 @@
           "adaptive_updates": "Adjust regular refresh intervals using validated GPS speed.",
           "fetch_mode": "Automatic follows the configured schedule and movement triggers. Manual waits for an administrator-requested fetch.",
           "sort_mode": "Order of the displayed stations.",
-          "sort_fuel": "Fuel type used for price sorting."
+          "sort_fuel": "Fuel type used for price sorting.",
+          "tankerkoenig_api_key": "With a key, location and radius are sent automatically for searches touching Germany. Leave blank to retain the key. Re-enter after a previous opt-out.",
+          "petromap_api_key": "Diesel and E5. Leave blank to keep your existing key. Entering a key alone does not start requests.",
+          "petromap_privacy_accepted": "Only with a valid key when the search radius touches Austria. Charges may apply."
         }
       }
     },
@@ -45,7 +49,7 @@
     "step": {
       "init": {
         "title": "Mobile Fuel Stations options",
-        "description": "Sources follow the search area. Enabling Tankerkönig with a key sends the location for searches in Germany. Leave blank to retain an existing key.",
+        "description": "**Germany** · [Request a Tankerkönig key](https://onboarding.tankerkoenig.de/)\n\n**Austria** · [Set up Petromap v2](https://developer.petromap.eu/get-started) · Check pricing.\n\nFrance and Spain need no key.\n\n**Other destinations** · [Czechia · MapaPump](https://mapapump.cz/api-dokumentace) and [UK · Fuel Finder](https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email). Credentials can be stored in [SmartCamper Fuel](/config/integrations/integration/smartcamper_fuel) under providers. No live retrieval yet.",
         "data": {
           "location_entity": "Vehicle location",
           "radius": "Search radius (km)",
@@ -59,8 +63,9 @@
           "adaptive_updates": "Enable adaptive GPS updates",
           "sort_mode": "Station sorting",
           "sort_fuel": "Price sorting fuel",
-          "tankerkoenig_api_key": "Tankerkönig API-Key (optional)",
-          "enable_de": "Use Tankerkönig in Germany"
+          "tankerkoenig_api_key": "Germany · Tankerkönig API key (optional)",
+          "petromap_api_key": "Austria · Petromap v2 API key (optional)",
+          "petromap_privacy_accepted": "Share location with Petromap for Austria"
         },
         "data_description": {
           "location_entity": "Entity providing the vehicle location.",
@@ -72,7 +77,10 @@
           "adaptive_updates": "Adjust regular refresh intervals using validated GPS speed.",
           "fetch_mode": "Automatic follows the configured schedule and movement triggers. Manual disables automatic provider requests and waits for Now fetch.",
           "sort_mode": "Order of the displayed stations.",
-          "sort_fuel": "Fuel type used for price sorting."
+          "sort_fuel": "Fuel type used for price sorting.",
+          "tankerkoenig_api_key": "With a key, location and radius are sent automatically for searches touching Germany. Leave blank to retain the key. Re-enter after a previous opt-out.",
+          "petromap_api_key": "Diesel and E5. Leave blank to keep your existing key. Entering a key alone does not start requests.",
+          "petromap_privacy_accepted": "Only with a valid key when the search radius touches Austria. Charges may apply."
         }
       }
     },

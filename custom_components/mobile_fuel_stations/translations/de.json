@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Mobile Tankstellen",
-        "description": "Die Quelle folgt dem Suchradius. Bei aktivem Tankerkönig mit Schlüssel wird die Position für Deutschland übermittelt. Leer lassen, um den bisherigen Schlüssel zu behalten.",
+        "description": "**Deutschland** · [Tankerkönig-Key beantragen](https://onboarding.tankerkoenig.de/)\n\n**Österreich** · [Petromap v2 einrichten](https://developer.petromap.eu/get-started) · Tarif prüfen.\n\nFrankreich und Spanien benötigen keinen Schlüssel.\n\n**Weitere Reiseziele** · [Tschechien · MapaPump](https://mapapump.cz/api-dokumentace) und [UK · Fuel Finder](https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email). Zugangsdaten im [SmartCamper Tankassistenten](/config/integrations/integration/smartcamper_fuel) unter Anbieter hinterlegbar. Noch kein Live-Abruf.",
         "data": {
           "location_entity": "Standort des Fahrzeugs",
           "radius": "Suchradius (km)",
@@ -17,8 +17,9 @@
           "adaptive_updates": "Adaptive GPS-Aktualisierung aktivieren",
           "sort_mode": "Sortierung",
           "sort_fuel": "Kraftstoff für Preissortierung",
-          "tankerkoenig_api_key": "Tankerkönig API-Key (optional)",
-          "enable_de": "Tankerkönig in Deutschland verwenden"
+          "tankerkoenig_api_key": "Deutschland · Tankerkönig API-Key (optional)",
+          "petromap_api_key": "Österreich · Petromap v2 API-Key (optional)",
+          "petromap_privacy_accepted": "Standort für Österreich an Petromap übermitteln"
         },
         "data_description": {
           "location_entity": "Entity mit dem Standort des Fahrzeugs.",
@@ -30,7 +31,10 @@
           "adaptive_updates": "Reguläre Aktualisierungsintervalle anhand plausibler GPS-Geschwindigkeit anpassen.",
           "fetch_mode": "Automatisch folgt Zeitplan und Bewegungsereignissen. Manuell deaktiviert automatische Anbieterabfragen und wartet auf „Jetzt abrufen“.",
           "sort_mode": "Reihenfolge der angezeigten Tankstellen.",
-          "sort_fuel": "Kraftstoffart für die Preissortierung."
+          "sort_fuel": "Kraftstoffart für die Preissortierung.",
+          "tankerkoenig_api_key": "Mit Schlüssel automatisch aktiv, sobald der Suchradius Deutschland berührt. Standort und Radius werden übermittelt. Leer lassen behält den Schlüssel. Nach früherer Deaktivierung erneut eingeben.",
+          "petromap_api_key": "Diesel und E5. Leer lassen behält den bisherigen Schlüssel. Die Eingabe allein löst keinen Abruf aus.",
+          "petromap_privacy_accepted": "Nur mit gültigem Zugang und wenn der Suchradius Österreich berührt. Je nach Vertrag können Kosten entstehen."
         }
       }
     },
@@ -45,7 +49,7 @@
     "step": {
       "init": {
         "title": "Optionen Mobile Tankstellen",
-        "description": "Die Quelle folgt dem Suchradius. Bei aktivem Tankerkönig mit Schlüssel wird die Position für Deutschland übermittelt. Leer lassen, um den bisherigen Schlüssel zu behalten.",
+        "description": "**Deutschland** · [Tankerkönig-Key beantragen](https://onboarding.tankerkoenig.de/)\n\n**Österreich** · [Petromap v2 einrichten](https://developer.petromap.eu/get-started) · Tarif prüfen.\n\nFrankreich und Spanien benötigen keinen Schlüssel.\n\n**Weitere Reiseziele** · [Tschechien · MapaPump](https://mapapump.cz/api-dokumentace) und [UK · Fuel Finder](https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email). Zugangsdaten im [SmartCamper Tankassistenten](/config/integrations/integration/smartcamper_fuel) unter Anbieter hinterlegbar. Noch kein Live-Abruf.",
         "data": {
           "location_entity": "Standort des Fahrzeugs",
           "radius": "Suchradius (km)",
@@ -59,8 +63,9 @@
           "adaptive_updates": "Adaptive GPS-Aktualisierung aktivieren",
           "sort_mode": "Sortierung",
           "sort_fuel": "Kraftstoff für Preissortierung",
-          "tankerkoenig_api_key": "Tankerkönig API-Key (optional)",
-          "enable_de": "Tankerkönig in Deutschland verwenden"
+          "tankerkoenig_api_key": "Deutschland · Tankerkönig API-Key (optional)",
+          "petromap_api_key": "Österreich · Petromap v2 API-Key (optional)",
+          "petromap_privacy_accepted": "Standort für Österreich an Petromap übermitteln"
         },
         "data_description": {
           "location_entity": "Entity mit dem Standort des Fahrzeugs.",
@@ -72,7 +77,10 @@
           "adaptive_updates": "Reguläre Aktualisierungsintervalle anhand plausibler GPS-Geschwindigkeit anpassen.",
           "fetch_mode": "Automatisch folgt Zeitplan und Bewegungsereignissen. Manuell deaktiviert automatische Anbieterabfragen und wartet auf „Jetzt abrufen“.",
           "sort_mode": "Reihenfolge der angezeigten Tankstellen.",
-          "sort_fuel": "Kraftstoffart für die Preissortierung."
+          "sort_fuel": "Kraftstoffart für die Preissortierung.",
+          "tankerkoenig_api_key": "Mit Schlüssel automatisch aktiv, sobald der Suchradius Deutschland berührt. Standort und Radius werden übermittelt. Leer lassen behält den Schlüssel. Nach früherer Deaktivierung erneut eingeben.",
+          "petromap_api_key": "Diesel und E5. Leer lassen behält den bisherigen Schlüssel. Die Eingabe allein löst keinen Abruf aus.",
+          "petromap_privacy_accepted": "Nur mit gültigem Zugang und wenn der Suchradius Österreich berührt. Je nach Vertrag können Kosten entstehen."
         }
       }
     },

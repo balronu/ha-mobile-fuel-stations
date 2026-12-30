@@ -21,6 +21,32 @@ from country_test.providers import PROVIDER_REGISTRY
 
 
 class CountryTest(IsolatedAsyncioTestCase):
+    def test_germany_automatic(self):
+        for file in ("config_flow.py", "strings.json", "translations/en.json", "translations/de.json"):
+            self.assertNotIn("enable_de", (ROOT / file).read_text())
+        profile = {"provider_modes": ["tankerkoenig"], "tankerkoenig_api_key": "test"}
+        self.assertEqual(route({"DE"}, profile), {"tankerkoenig"})
+        self.assertEqual(route({"FR"}, profile), set())
+        self.assertEqual(route({"DE"}, {"provider_modes": ["tankerkoenig"]}), set())
+
+    def test_travel_access(self):
+        for file in ("strings.json", "translations/en.json", "translations/de.json"):
+            import json
+            forms = json.loads((ROOT / file).read_text())
+            for kind, step in (("config","user"),("options","init")):
+                schema = forms[kind]["step"][step]
+                for host in ("onboarding.tankerkoenig.de", "developer.petromap.eu", "mapapump.cz", "www.gov.uk"):
+                    self.assertIn(host, schema["description"])
+                self.assertIn("petromap_api_key",schema["data"])
+        profile = {"provider_modes":["tankerkoenig","petromap"],
+                   "tankerkoenig_api_key":"de", "petromap_api_key":"at"}
+        self.assertEqual(route({"DE","AT"},profile), {"tankerkoenig"})
+        profile["petromap_privacy_accepted"] = True
+        self.assertEqual(route({"AT"},profile), {"petromap"})
+        self.assertEqual(route({"DE"},profile), {"tankerkoenig"})
+        self.assertEqual(route({"DE","AT"},profile), {"tankerkoenig","petromap"})
+        self.assertFalse(route({"FR","ES"},profile))
+
     def test_removed(self):
         for file in ("strings.json","translations/en.json","translations/de.json","config_flow.py",
                      "services.yaml","frontend/mobile-fuel-stations-card.js","const.py","manifest.json",
