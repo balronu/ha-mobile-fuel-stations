@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.0.0] - 2026-12-31
+
+### Deutsch
+
+- Die Umkreissuche berücksichtigt alle Länder im Suchradius. Deutschland verwendet automatisch Tankerkönig mit API-Key. Frankreich und Spanien liefern freie Stationspreise.
+- Im Ausland haben passende freie Angebote je Land und Sorte Vorrang. NaKordoni ergänzt Lücken und versorgt freigeschaltete Märkte ohne freie Quelle. Dafür sind API-Key und Standortfreigabe je Profil erforderlich. Verzögerte Reiseangebote erscheinen separat in der optionalen kombinierten Karte 2.1.3. Der SmartCamper-Server ist separat erforderlich.
+- **Vor dem Update Home Assistant sichern.** Profilversion 5 erhält Übersicht und Stationsplätze. Die bisherigen NaKordoni-Kontosensoren und OAuth entfallen. Schlüssel und Freigaben nach dem Neustart prüfen. Für die Rückkehr zu 0.8.x die passende Sicherung wiederherstellen.
+
+### English
+
+- Radius searches include countries across nearby borders. Germany automatically uses Tankerkönig with a key. France and Spain have public station feeds.
+- Abroad, free station offers take priority per country and fuel. NaKordoni covers gaps and markets without free feeds, subject to account access, an API key and location consent per profile. Delayed offers appear separately on the optional combined card 2.1.3 with a separate SmartCamper backend.
+- **Back up Home Assistant before updating.** Configuration version 5 keeps overview and station slots. Legacy NaKordoni account sensors and OAuth are removed. Check keys and consent after restart. Restore a matching backup to roll back to 0.8.x.
+
 ## [0.8.9] - 2026-11-21
 
 ### Deutsch

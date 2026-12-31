@@ -9,11 +9,15 @@ from math import isfinite
 from typing import Any
 
 from aiohttp import ClientConnectionError, ClientError, ClientSession, ClientTimeout
-from homeassistant import exceptions as ha_exceptions
+try:
+    from homeassistant import exceptions as ha_exceptions
+except ModuleNotFoundError:  # standalone tests without Home Assistant
+    ha_exceptions = None
 
 from ..const import DEFAULT_TIMEOUT, MAX_API_RADIUS_KM, PROVIDER_NAKORDONI
 from .base import (
     CountryPriceCoverage,
+    ProviderError,
     ProviderAuthError,
     ProviderCapabilities,
     ProviderNetworkError,
@@ -555,6 +559,7 @@ class NakordoniProvider:
                     NAKORDONI_ACCOUNT_USAGE_URL,
                     params={},
                     headers={"Authorization": f"Bearer {self._api_key}"},
+                    allow_redirects=False,
                     timeout=self._timeout,
                 )
             async with response as response:
@@ -640,6 +645,7 @@ class NakordoniProvider:
                     NAKORDONI_API_URL,
                     params=params,
                     headers={"Authorization": f"Bearer {self._api_key}"},
+                    allow_redirects=False,
                     timeout=self._timeout,
                 )
             # ``ClientSession.get`` returns aiohttp's request context manager,

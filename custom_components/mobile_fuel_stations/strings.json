@@ -3,9 +3,8 @@
     "step": {
       "user": {
         "title": "Mobile Fuel Stations",
-        "description": "Configure a provider and nearby-stations search.",
+        "description": "**Travel** · [Get a NaKordoni key](https://nakordoni.eu/en/developers/signup) · [Terms](https://nakordoni.eu/en/p/developer_api_terms)\n\n**Germany** · [Request a Tankerkönig key](https://onboarding.tankerkoenig.de/)\n\n**Austria** · [Set up Petromap v2](https://developer.petromap.eu/get-started) · Check pricing.\n\nFrance and Spain need no key.\n\n**Other destinations** · [Czechia · MapaPump](https://mapapump.cz/api-dokumentace) and [UK · Fuel Finder](https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email). Credentials can be stored in [SmartCamper Fuel](/config/integrations/integration/smartcamper_fuel) under providers. No live retrieval yet.",
         "data": {
-          "provider_modes": "Data providers",
           "location_entity": "Vehicle location",
           "radius": "Search radius (km)",
           "fuel_type": "Fuel types",
@@ -17,10 +16,14 @@
           "cooldown": "Movement cooldown (minutes)",
           "adaptive_updates": "Enable adaptive GPS updates",
           "sort_mode": "Station sorting",
-          "sort_fuel": "Price sorting fuel"
+          "sort_fuel": "Price sorting fuel",
+          "tankerkoenig_api_key": "Germany · Tankerkönig API key (optional)",
+          "petromap_api_key": "Austria · Petromap v2 API key (optional)",
+          "petromap_privacy_accepted": "Share location with Petromap for Austria",
+          "nakordoni_api_key": "Travel · NaKordoni API key (optional)",
+          "nakordoni_privacy_accepted": "Send location to NaKordoni for foreign searches"
         },
         "data_description": {
-          "provider_modes": "Select one provider or multiple providers for automatic selection.",
           "location_entity": "Entity providing the vehicle location.",
           "radius": "Search for stations within this radius of the vehicle location.",
           "station_count": "Number of stations provided as sensors.",
@@ -30,80 +33,28 @@
           "adaptive_updates": "Adjust regular refresh intervals using validated GPS speed.",
           "fetch_mode": "Automatic follows the configured schedule and movement triggers. Manual waits for an administrator-requested fetch.",
           "sort_mode": "Order of the displayed stations.",
-          "sort_fuel": "Fuel type used for price sorting."
+          "sort_fuel": "Fuel type used for price sorting.",
+          "tankerkoenig_api_key": "With a key, location and radius are sent automatically for searches touching Germany. Leave blank to retain the key. Re-enter after a previous opt-out.",
+          "petromap_api_key": "Diesel and E5. Leave blank to keep your existing key. Entering a key alone does not start requests.",
+          "petromap_privacy_accepted": "Only with a valid key when the search radius touches Austria. Charges may apply.",
+          "nakordoni_api_key": "Enter your own key. Leave blank to keep it. Explorer has quotas and delayed data.",
+          "nakordoni_privacy_accepted": "Free station prices first per country and fuel. Missing coverage triggers NaKordoni for approved foreign markets, including near borders. Shares coordinates, radius and grade. Petromap is skipped."
         }
-      },
-      "sorting": {
-        "title": "Sorting preferences",
-        "description": "Choose the order and the selected fuel used for price sorting.",
-        "data": {"sort_mode": "Station sorting", "sort_fuel": "Price sorting fuel"}
-      },
-      "tankerkoenig_credentials": {
-        "title": "Tankerkönig credentials",
-        "description": "Enter the Tankerkönig API key.",
-        "data": {"api_key": "Tankerkönig API key"}
-      },
-      "petromap_credentials": {
-        "title": "Petromap credentials",
-        "description": "Enter the Petromap API key.",
-        "data": {"api_key": "Petromap API key"}
-      },
-      "nakordoni_credentials": {
-        "title": "Nakordoni credentials",
-        "description": "Connect automatically with OAuth2 or enter a Nakordoni API key.",
-        "data": {"nakordoni_auth_method": "Nakordoni sign-in method", "nakordoni_api_key": "Nakordoni API key"}
-      },
-      "provider_privacy": {
-        "title": "Provider privacy",
-        "description": "Selected providers may receive the vehicle location, radius, and fuel types."
-      },
-      "provider_credentials": {
-        "title": "Provider credentials",
-        "description": "Tankerkönig: {tankerkoenig_status}. Petromap: {petromap_status}. Nakordoni: {nakordoni_status}.",
-        "data": {
-          "tankerkoenig_api_key": "Tankerkönig API key (leave empty to keep it)",
-          "petromap_api_key": "Petromap API key (leave empty to keep it)",
-          "nakordoni_api_key": "Nakordoni API key (leave empty to keep it)",
-          "nakordoni_auth_method": "Nakordoni sign-in method",
-          "remove_tankerkoenig_api_key": "Remove Tankerkönig API key",
-          "remove_petromap_api_key": "Remove Petromap API key",
-          "remove_nakordoni_api_key": "Remove Nakordoni API key"
-        }
-      },
-      "auto_credentials": {
-        "title": "Automatic mode credentials",
-        "description": "Enter both provider credentials.",
-        "data": {"tankerkoenig_api_key": "Tankerkönig API key", "petromap_api_key": "Petromap API key"}
-      },
-      "petromap_privacy": {"title": "Petromap privacy", "description": "Location coordinates, radius, and fuel types may be sent to Petromap."},
-      "nakordoni_privacy": {"title": "Nakordoni privacy", "description": "Location coordinates, radius, and fuel types may be sent to Nakordoni. No device ID is sent."},
-      "auto_privacy": {"title": "Automatic mode privacy", "description": "Petromap may be used in automatic mode."},
-      "reauth_confirm": {"title": "Reauthenticate Petromap", "description": "Enter a new Petromap API key."},
-      "reauth_auto_confirm": {"title": "Reauthenticate Auto Petromap", "description": "Enter a new Petromap API key."},
-      "reauth_nakordoni_confirm": {"title": "Reauthenticate Nakordoni", "description": "Enter a new Nakordoni API key."}
+      }
     },
     "error": {
-      "api_key_required": "Enter an API key.",
-      "credential_conflict": "Enter a new key or select removal, not both.",
-      "provider_required": "Select at least one data provider.",
-      "invalid_location": "The selected entity has no valid latitude/longitude.",
-      "invalid_auth": "The API key is invalid or expired.",
-      "permission_error": "The API key lacks permission for this provider.",
-      "rate_limited": "The provider rate limit was reached. Try later.",
-      "budget_exhausted": "The provider credit budget is exhausted.",
-      "cannot_connect": "Unable to connect to the provider.",
-      "provider_disabled": "This provider is not enabled in this integration version.",
-      "unknown": "Unexpected provider response."
+      "invalid_fuel": "Select a fuel"
+    },
+    "abort": {
+      "already_configured": "Already configured"
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Mobile Fuel Stations options",
-        "description": "{provider_mode_status}\n{provider_status}",
+        "description": "**Travel** · [Get a NaKordoni key](https://nakordoni.eu/en/developers/signup) · [Terms](https://nakordoni.eu/en/p/developer_api_terms)\n\n**Germany** · [Request a Tankerkönig key](https://onboarding.tankerkoenig.de/)\n\n**Austria** · [Set up Petromap v2](https://developer.petromap.eu/get-started) · Check pricing.\n\nFrance and Spain need no key.\n\n**Other destinations** · [Czechia · MapaPump](https://mapapump.cz/api-dokumentace) and [UK · Fuel Finder](https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email). Credentials can be stored in [SmartCamper Fuel](/config/integrations/integration/smartcamper_fuel) under providers. No live retrieval yet.",
         "data": {
-          "provider_modes": "Data providers",
-          "manage_credentials": "Manage credentials",
           "location_entity": "Vehicle location",
           "radius": "Search radius (km)",
           "fuel_type": "Fuel types",
@@ -115,10 +66,14 @@
           "cooldown": "Movement cooldown (minutes)",
           "adaptive_updates": "Enable adaptive GPS updates",
           "sort_mode": "Station sorting",
-          "sort_fuel": "Price sorting fuel"
+          "sort_fuel": "Price sorting fuel",
+          "tankerkoenig_api_key": "Germany · Tankerkönig API key (optional)",
+          "petromap_api_key": "Austria · Petromap v2 API key (optional)",
+          "petromap_privacy_accepted": "Share location with Petromap for Austria",
+          "nakordoni_api_key": "Travel · NaKordoni API key (optional)",
+          "nakordoni_privacy_accepted": "Send location to NaKordoni for foreign searches"
         },
         "data_description": {
-          "provider_modes": "Select one provider or multiple providers for automatic selection.",
           "location_entity": "Entity providing the vehicle location.",
           "radius": "Search for stations within this radius of the vehicle location.",
           "station_count": "Number of stations provided as sensors.",
@@ -128,84 +83,53 @@
           "adaptive_updates": "Adjust regular refresh intervals using validated GPS speed.",
           "fetch_mode": "Automatic follows the configured schedule and movement triggers. Manual disables automatic provider requests and waits for Now fetch.",
           "sort_mode": "Order of the displayed stations.",
-          "sort_fuel": "Fuel type used for price sorting."
-        }
-      },
-      "sorting": {
-        "title": "Sorting preferences",
-        "description": "Choose the order and the selected fuel used for price sorting.",
-        "data": {"sort_mode": "Station sorting", "sort_fuel": "Price sorting fuel"}
-      },
-      "options_petromap_privacy": {
-        "title": "Petromap privacy",
-        "description": "Location coordinates, radius, and fuel types may be sent to Petromap."
-      },
-      "options_nakordoni_privacy": {
-        "title": "Nakordoni privacy",
-        "description": "Location coordinates, radius, and fuel types may be sent to Nakordoni."
-      },
-      "options_provider_privacy": {
-        "title": "Provider privacy",
-        "description": "Selected providers may receive the vehicle location, radius, and fuel types."
-      },
-      "provider_credentials": {
-        "title": "Provider credentials",
-        "description": "Tankerkönig: {tankerkoenig_status}. Petromap: {petromap_status}. Nakordoni: {nakordoni_status}.",
-        "data": {
-          "api_key": "Provider API key",
-          "tankerkoenig_api_key": "Tankerkönig API key",
-          "petromap_api_key": "Petromap API key",
-          "nakordoni_api_key": "Nakordoni API key",
-          "nakordoni_auth_method": "Nakordoni sign-in method",
-          "remove_tankerkoenig_api_key": "Remove Tankerkönig API key",
-          "remove_petromap_api_key": "Remove Petromap API key",
-          "remove_nakordoni_api_key": "Remove Nakordoni API key"
+          "sort_fuel": "Fuel type used for price sorting.",
+          "tankerkoenig_api_key": "With a key, location and radius are sent automatically for searches touching Germany. Leave blank to retain the key. Re-enter after a previous opt-out.",
+          "petromap_api_key": "Diesel and E5. Leave blank to keep your existing key. Entering a key alone does not start requests.",
+          "petromap_privacy_accepted": "Only with a valid key when the search radius touches Austria. Charges may apply.",
+          "nakordoni_api_key": "Enter your own key. Leave blank to keep it. Explorer has quotas and delayed data.",
+          "nakordoni_privacy_accepted": "Free station prices first per country and fuel. Missing coverage triggers NaKordoni for approved foreign markets, including near borders. Shares coordinates, radius and grade. Petromap is skipped."
         }
       }
+    },
+    "error": {
+      "invalid_fuel": "Select a fuel"
+    },
+    "abort": {
+      "already_configured": "Already configured"
     }
   },
   "selector": {
-    "provider_modes": {
-      "options": {
-          "tankerkoenig": "Tankerkönig",
-          "petromap": "Petromap",
-          "nakordoni": "Nakordoni"
-      }
-    },
-    "provider_mode": {
-      "options": {
-        "tankerkoenig": "Tankerkönig",
-        "petromap": "Petromap",
-        "nakordoni": "Nakordoni",
-        "auto": "Automatic (recommended)"
-      }
-    },
-    "nakordoni_auth_method": {
-      "options": {"oauth2": "OAuth2 automatic sign-in", "api_key": "Manual API key"}
-    },
     "sort_mode": {
       "options": {
-          "distance": "Distance — nearest first",
-          "price": "Fuel price — cheapest first"
+        "distance": "Distance — nearest first",
+        "price": "Fuel price — cheapest first"
       }
     },
     "sort_fuel": {
       "options": {
-          "e5": "Super E5",
-          "e10": "Super E10",
-          "diesel": "Diesel",
-          "lpg": "Autogas (LPG)",
-          "hvo100": "HVO100"
+        "e5": "Super E5",
+        "e10": "Super E10",
+        "diesel": "Diesel",
+        "lpg": "Autogas (LPG)",
+        "hvo100": "HVO100"
       }
     },
     "fetch_mode": {
-      "options": {"automatic": "Automatic", "manual": "Manual"}
+      "options": {
+        "automatic": "Automatic",
+        "manual": "Manual"
+      }
     }
   },
   "entity": {
     "sensor": {
-      "nearby_stations": {"name": "Nearby stations"},
-      "station_slot": {"name": "Station {slot}"}
+      "nearby_stations": {
+        "name": "Nearby stations"
+      },
+      "station_slot": {
+        "name": "Station {slot}"
+      }
     }
   }
 }

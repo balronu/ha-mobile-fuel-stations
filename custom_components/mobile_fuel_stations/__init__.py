@@ -31,19 +31,14 @@ from .const import (
     DEFAULT_FUEL_TYPE,
     FUEL_TYPES,
     PROVIDER_AUTO,
-    PROVIDER_NAKORDONI,
     PROVIDER_PETROMAP,
     PROVIDER_TANKERKOENIG,
-    CONF_NAKORDONI_AUTH_METHOD,
-    AUTH_METHOD_OAUTH2,
     DEFAULT_FETCH_MODE,
     FETCH_MODE_AUTOMATIC,
     FETCH_MODE_MANUAL,
 )
 from .coordinator import MobileFuelStationsCoordinator
 from .country_resolver import load_countries
-from .oauth2 import async_register as async_register_oauth
-from .probe import async_register_probe_service
 from .providers.base import FuelFallbackBlockedError, NoSuitableProviderError
 
 PLATFORMS = [Platform.SENSOR]
@@ -64,30 +59,10 @@ _MODE_SERVICE_SCHEMA = vol.Schema({
 async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Migrate legacy generic credentials without losing ambiguous data."""
 
-    if entry.version >= CONFIG_ENTRY_VERSION:
-        data = dict(entry.data)
-        if CONF_PROVIDER_MODES not in data:
-            mode = data.get(CONF_PROVIDER_MODE, PROVIDER_TANKERKOENIG)
-            data[CONF_PROVIDER_MODES] = _provider_modes_from_data(data, mode)
-            hass.config_entries.async_update_entry(entry, data=data)
-        return True
-    data = dict(entry.data)
-    mode = data.get(CONF_PROVIDER_MODE)
-    api_key = data.get(CONF_API_KEY)
-    tankerkoenig_key = data.get(CONF_TANKERKOENIG_API_KEY)
-    petromap_key = data.get(CONF_PETROMAP_API_KEY)
-
-    if mode in (None, PROVIDER_TANKERKOENIG) and api_key and not tankerkoenig_key:
-        data[CONF_TANKERKOENIG_API_KEY] = api_key
-        data[CONF_PROVIDER_MODE] = PROVIDER_TANKERKOENIG
-        data.pop(CONF_API_KEY, None)
-    elif mode == PROVIDER_PETROMAP and api_key and not petromap_key:
-        data[CONF_PETROMAP_API_KEY] = api_key
-        data[CONF_PETROMAP_PRIVACY_ACCEPTED] = True
-        data.pop(CONF_API_KEY, None)
-    elif mode == PROVIDER_AUTO and petromap_key:
-        data[CONF_PETROMAP_PRIVACY_ACCEPTED] = True
-        # An unexpected generic key is retained rather than guessed or dropped.
+    if entry.version > CONFIG_ENTRY_VERSION:
+        return False
+    from .retired import migrate, remove_legacy_state
+    data, options = migrate(entry.data, entry.options)
 
     # v3 keeps the old scalar key for entity compatibility and adds a
     # canonical list for multi-fuel runtime processing.
@@ -101,53 +76,26 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     fuels = list(dict.fromkeys(fuel for fuel in fuels if fuel in FUEL_TYPES)) or [DEFAULT_FUEL_TYPE]
     data[CONF_FUEL_TYPES] = fuels
     data[CONF_FUEL_TYPE] = fuels[0] if len(fuels) == 1 else fuels
-    data[CONF_PROVIDER_MODES] = _provider_modes_from_data(
-        data, data.get(CONF_PROVIDER_MODE, PROVIDER_TANKERKOENIG)
-    )
-
-    if data != entry.data or entry.version != CONFIG_ENTRY_VERSION:
-        hass.config_entries.async_update_entry(
-            entry,
-            data=data,
-            version=CONFIG_ENTRY_VERSION,
-        )
+    await remove_legacy_state(hass, entry)
+    hass.config_entries.async_update_entry(
+        entry, data=data, options=options, version=CONFIG_ENTRY_VERSION)
     return True
-
-
-def _provider_modes_from_data(data: dict, mode: object) -> list[str]:
-    if mode == PROVIDER_AUTO:
-        return [
-            provider
-            for provider, key in (
-                (PROVIDER_TANKERKOENIG, CONF_TANKERKOENIG_API_KEY),
-                (PROVIDER_PETROMAP, CONF_PETROMAP_API_KEY),
-                (PROVIDER_NAKORDONI, "nakordoni_api_key"),
-            )
-            if data.get(key) or (
-                provider == PROVIDER_NAKORDONI
-                and data.get(CONF_NAKORDONI_AUTH_METHOD) == AUTH_METHOD_OAUTH2
-            )
-        ]
-    return [mode] if mode in {
-        PROVIDER_TANKERKOENIG, PROVIDER_PETROMAP, PROVIDER_NAKORDONI
-    } else [PROVIDER_TANKERKOENIG]
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Set up the integration-wide frontend path once per HA instance."""
     domain_data = hass.data.setdefault(DOMAIN, {})
+    if not domain_data.get("europe_registered"):
+        from .europe_api import register
+        register(hass)
+        domain_data["europe_registered"] = True
     if not domain_data.get("frontend_registered"):
         await hass.http.async_register_static_paths(
             [StaticPathConfig(f"/{DOMAIN}", str(_FRONTEND_DIR), False)]
         )
         add_extra_js_url(hass, FRONTEND_URL)
+        add_extra_js_url(hass, f"/{DOMAIN}/europe-card.js?v=1.0.0a1")
         domain_data["frontend_registered"] = True
-    if not domain_data.get("oauth_registered"):
-        async_register_oauth(hass)
-        domain_data["oauth_registered"] = True
-    if not domain_data.get("probe_registered") and hasattr(hass, "services"):
-        await async_register_probe_service(hass)
-        domain_data["probe_registered"] = True
     if not domain_data.get("fetch_services_registered") and hasattr(hass, "services"):
         hass.services.async_register(
             DOMAIN, SERVICE_MANUAL_REFRESH, _async_manual_refresh_service, _SERVICE_SCHEMA
@@ -207,49 +155,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: MobileFuelStationsConfig
     except (OSError, json.JSONDecodeError, KeyError, TypeError) as err:
         _LOGGER.warning("Offline country resolver unavailable (%s)", type(err).__name__)
     domain_data = hass.data.setdefault(DOMAIN, {})
-    configured_provider = {**entry.data, **entry.options}.get(CONF_PROVIDER_MODE)
-    if configured_provider != PROVIDER_NAKORDONI:
-        domain_data.setdefault("last_request_diagnostics", {}).pop(entry.entry_id, None)
-    oauth_session = None
-    if entry.data.get("nakordoni_auth_method") == "oauth2":
-        from homeassistant.helpers.config_entry_oauth2_flow import (
-            OAuth2Session,
-            async_get_config_entry_implementation,
-        )
-
-        implementation = await async_get_config_entry_implementation(hass, entry)
-        oauth_session = OAuth2Session(hass, entry, implementation)
-    domain_data = hass.data.setdefault(DOMAIN, {})
-    skip_initial_refresh = entry.entry_id in domain_data.pop("skip_initial_refresh", set())
-    if oauth_session is None:
-        coordinator = MobileFuelStationsCoordinator(hass, entry)
-    else:
-        coordinator = MobileFuelStationsCoordinator(
-            hass, entry, oauth_session=oauth_session
-        )
-    coordinator._skip_initial_refresh_on_reload = skip_initial_refresh
-    await coordinator.async_setup()
-    try:
-        startup_due = getattr(coordinator, "startup_refresh_due", lambda: True)()
-        if not getattr(coordinator, "is_manual", False) and not skip_initial_refresh and startup_due:
-            await coordinator.async_config_entry_first_refresh()
-    except ConfigEntryNotReady as err:
-        cause = err.__cause__
-        while cause is not None and cause.__cause__ is not None:
-            cause = cause.__cause__
-        is_auto = entry.data.get("provider_mode") == "auto"
-        if not (
-            is_auto
-            and isinstance(cause, (NoSuitableProviderError, FuelFallbackBlockedError))
-        ):
-            raise
+    coordinator = MobileFuelStationsCoordinator(hass, entry)
+    skip = domain_data.setdefault("skip_initial_refresh", set())
+    skip_initial = entry.entry_id in skip
+    skip.discard(entry.entry_id)
+    if not coordinator.is_manual and not skip_initial:
+        await coordinator.async_config_entry_first_refresh()
+    coordinator.start()
+    entry.async_on_unload(coordinator.stop)
     entry.runtime_data = coordinator
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    schedule_startup_refresh = getattr(coordinator, "async_schedule_startup_refresh", None)
-    if callable(schedule_startup_refresh):
-        schedule_startup_refresh()
-    coordinator.async_schedule_startup_recovery()
     return True
 
 
@@ -270,5 +186,5 @@ async def _async_update_listener(hass: HomeAssistant, entry: MobileFuelStationsC
 async def async_unload_entry(hass: HomeAssistant, entry: MobileFuelStationsConfigEntry) -> bool:
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded and entry.runtime_data:
-        await entry.runtime_data.async_shutdown()
+        entry.runtime_data.stop()
     return unloaded
