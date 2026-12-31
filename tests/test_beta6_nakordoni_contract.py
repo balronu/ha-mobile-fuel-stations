@@ -6,7 +6,7 @@ from mobile_fuel_stations.providers.nakordoni import (
     NakordoniMarketAccess,
     extract_market_access,
 )
-from mobile_fuel_stations.providers.policy import choose_auto_provider
+from mobile_fuel_stations.travel import gaps
 from mobile_fuel_stations.const import PROVIDER_NAKORDONI, PROVIDER_PETROMAP
 
 
@@ -38,24 +38,9 @@ def test_missing_market_metadata_is_not_auto_permission():
     assert access.status_for("DE") == "unknown"
 
 
-def test_auto_other_country_prefers_nakordoni_then_petromap():
-    nakordoni = ProviderCapabilities(
-        supported_fuel_types=frozenset({"diesel"}),
-        country_price_coverage={"PL": CountryPriceCoverage.PER_STATION},
-    )
-    decision = choose_auto_provider(
-        "PL", "diesel", nakordoni_enabled=True, nakordoni_capabilities=nakordoni
-    )
-    assert decision.provider_mode == PROVIDER_NAKORDONI
-
-    petromap = ProviderCapabilities(
-        supported_fuel_types=frozenset({"diesel"}),
-        country_price_coverage={"PL": CountryPriceCoverage.PER_STATION},
-    )
-    decision = choose_auto_provider(
-        "PL", "diesel", petromap_enabled=True, petromap_capabilities=petromap
-    )
-    assert decision.provider_mode == PROVIDER_PETROMAP
+def test_poland_needs_travel_prices_without_free_offers():
+    from types import SimpleNamespace
+    assert gaps(SimpleNamespace(countries={"PL"}), [], "diesel") == {"PL"}
 
 
 def test_documented_nakordoni_fuels_are_claimed_without_aliasing_hvo100():

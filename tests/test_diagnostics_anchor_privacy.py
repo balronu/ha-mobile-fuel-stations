@@ -1,18 +1,14 @@
-"""Regression tests for Nakordoni diagnostic anchor privacy."""
-
-from mobile_fuel_stations.diagnostics import _diagnostic_anchor
-
-
-def test_anchor_diagnostics_exclude_precise_coordinates() -> None:
-    anchor = {"lat": 49.123456, "lng": 7.123456, "radius_km": 12, "fuel_type": "e5"}
-    result = _diagnostic_anchor(anchor)
-    assert result == {"radius_km": 12, "fuel_type": "e5"}
-    assert "lat" in anchor and "lng" in anchor
+"""Version 5 contract. Earlier contracts are retained in the 0.8.x history."""
+import asyncio
+from types import SimpleNamespace
+from mobile_fuel_stations.diagnostics import async_get_config_entry_diagnostics
 
 
-def test_anchor_diagnostics_handle_missing_values() -> None:
-    assert _diagnostic_anchor(None) is None
-    assert _diagnostic_anchor([]) is None
-    assert _diagnostic_anchor({}) == {}
-    assert _diagnostic_anchor({"radius_km": 5}) == {"radius_km": 5}
-    assert _diagnostic_anchor({"lat": None, "lng": None}) == {}
+def test_diagnostics_contain_only_non_identifying_fields():
+    runtime = SimpleNamespace(countries={"DE"}, sources={"tankerkoenig":"ok"},
+        stations=[{"latitude":1}], travel=[{"name":"hidden"}], reference_position=(1,2),
+        last_update_result="ok", fuel_types=["diesel"])
+    entry = SimpleNamespace(runtime_data=runtime, data={"token":"hidden"})
+    assert asyncio.run(async_get_config_entry_diagnostics(None,entry)) == {
+        "countries":["DE"], "sources":{"tankerkoenig":"ok"}, "station_count":1,
+        "fuels":["diesel"], "last_result":"ok"}

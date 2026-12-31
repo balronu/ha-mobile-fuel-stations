@@ -2,8 +2,8 @@ import asyncio
 
 import pytest
 
-from mobile_fuel_stations.const import CONF_NAKORDONI_API_KEY, CONF_PROVIDER_MODE, PROVIDER_NAKORDONI
-from mobile_fuel_stations.providers import PROVIDER_REGISTRY, create_provider
+from mobile_fuel_stations.const import CONF_PROVIDER_MODE, PROVIDER_NAKORDONI
+from mobile_fuel_stations.providers import PROVIDER_REGISTRY, create_provider, UnknownProviderError
 from mobile_fuel_stations.providers.base import (
     ProviderAuthError,
     ProviderConfigurationError,
@@ -125,17 +125,14 @@ def query():
 
 def test_registry_and_factory_are_enabled_without_network():
     session = Session(Response(payload()))
-    provider = create_provider(session, {
-        CONF_PROVIDER_MODE: PROVIDER_NAKORDONI,
-        CONF_NAKORDONI_API_KEY: "nakordoni-dummy",
-    })
-    assert isinstance(provider, NakordoniProvider)
-    assert PROVIDER_REGISTRY[PROVIDER_NAKORDONI].enabled is True
+    # Display-only quotes never use the persistent station registry.
+    assert PROVIDER_NAKORDONI not in PROVIDER_REGISTRY
+    assert isinstance(NakordoniProvider(session, "nakordoni-dummy"), NakordoniProvider)
     assert session.calls == []
 
 
 def test_nakordoni_never_falls_back_to_generic_legacy_key():
-    with pytest.raises(ProviderConfigurationError):
+    with pytest.raises(UnknownProviderError):
         create_provider(Session(Response(payload())), {
             CONF_PROVIDER_MODE: PROVIDER_NAKORDONI,
             "api_key": "legacy-tankerkoenig-dummy",
