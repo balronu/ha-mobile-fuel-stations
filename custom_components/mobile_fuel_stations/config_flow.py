@@ -166,6 +166,16 @@ def _normalize_sorting_input(values: dict[str, Any]) -> dict[str, Any]:
     return normalized
 
 
+PROVIDER_LINKS = {
+    "nakordoni_url": "https://nakordoni.eu/en/developers/signup",
+    "terms_url": "https://nakordoni.eu/en/p/developer_api_terms",
+    "tankerkoenig_url": "https://onboarding.tankerkoenig.de/",
+    "petromap_url": "https://developer.petromap.eu/get-started",
+    "mapapump_url": "https://mapapump.cz/api-dokumentace",
+    "uk_url": "https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email"
+}
+
+
 def form(current):
     return _schema(current, False).extend({
         vol.Optional(CONF_TANKERKOENIG_API_KEY): selector.TextSelector(
@@ -223,6 +233,7 @@ class MobileFuelStationsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self._abort_if_unique_id_configured()
             return self.async_create_entry(title=f"Mobile Fuel Stations ({data[CONF_LOCATION_ENTITY]})", data=data)
         return self.async_show_form(step_id="user", data_schema=form({}),
+                                    description_placeholders=PROVIDER_LINKS.copy(),
                                     errors={"base":"invalid_fuel"} if user_input else {})
 
     @staticmethod
@@ -239,4 +250,5 @@ class MobileFuelStationsOptionsFlow(config_entries.OptionsFlow):
             values = settings(current, user_input)
             return self.async_create_entry(title="", data={**entry.options, **values})
         return self.async_show_form(step_id="init", data_schema=form(current),
+                                    description_placeholders=PROVIDER_LINKS.copy(),
                                     errors={"base":"invalid_fuel"} if user_input else {})

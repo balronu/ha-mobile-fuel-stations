@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Mobile Tankstellen",
-        "description": "**Ausland** · [NaKordoni-Key anfordern](https://nakordoni.eu/en/developers/signup) · [Bedingungen](https://nakordoni.eu/en/p/developer_api_terms)\n\n**Deutschland** · [Tankerkönig-Key beantragen](https://onboarding.tankerkoenig.de/)\n\n**Österreich** · [Petromap v2 einrichten](https://developer.petromap.eu/get-started) · Tarif prüfen.\n\nFrankreich und Spanien benötigen keinen Schlüssel.\n\n**Weitere Reiseziele** · [Tschechien · MapaPump](https://mapapump.cz/api-dokumentace) und [UK · Fuel Finder](https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email). Zugangsdaten im [SmartCamper Tankassistenten](/config/integrations/integration/smartcamper_fuel) unter Anbieter hinterlegbar. Noch kein Live-Abruf.",
+        "description": "**Ausland** · [NaKordoni-Key anfordern]({nakordoni_url}) · [Bedingungen]({terms_url})\n\n**Deutschland** · [Tankerkönig-Key beantragen]({tankerkoenig_url})\n\n**Österreich** · [Petromap v2 einrichten]({petromap_url}) · Tarif prüfen.\n\nFrankreich und Spanien benötigen keinen Schlüssel.\n\n**Weitere Reiseziele** · [Tschechien · MapaPump]({mapapump_url}) und [UK · Fuel Finder]({uk_url}). Zugangsdaten im [SmartCamper Tankassistenten](/config/integrations/integration/smartcamper_fuel) unter Anbieter hinterlegbar. Noch kein Live-Abruf.",
         "data": {
           "location_entity": "Standort des Fahrzeugs",
           "radius": "Suchradius (km)",
@@ -53,7 +53,7 @@
     "step": {
       "init": {
         "title": "Optionen Mobile Tankstellen",
-        "description": "**Ausland** · [NaKordoni-Key anfordern](https://nakordoni.eu/en/developers/signup) · [Bedingungen](https://nakordoni.eu/en/p/developer_api_terms)\n\n**Deutschland** · [Tankerkönig-Key beantragen](https://onboarding.tankerkoenig.de/)\n\n**Österreich** · [Petromap v2 einrichten](https://developer.petromap.eu/get-started) · Tarif prüfen.\n\nFrankreich und Spanien benötigen keinen Schlüssel.\n\n**Weitere Reiseziele** · [Tschechien · MapaPump](https://mapapump.cz/api-dokumentace) und [UK · Fuel Finder](https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email). Zugangsdaten im [SmartCamper Tankassistenten](/config/integrations/integration/smartcamper_fuel) unter Anbieter hinterlegbar. Noch kein Live-Abruf.",
+        "description": "**Ausland** · [NaKordoni-Key anfordern]({nakordoni_url}) · [Bedingungen]({terms_url})\n\n**Deutschland** · [Tankerkönig-Key beantragen]({tankerkoenig_url})\n\n**Österreich** · [Petromap v2 einrichten]({petromap_url}) · Tarif prüfen.\n\nFrankreich und Spanien benötigen keinen Schlüssel.\n\n**Weitere Reiseziele** · [Tschechien · MapaPump]({mapapump_url}) und [UK · Fuel Finder]({uk_url}). Zugangsdaten im [SmartCamper Tankassistenten](/config/integrations/integration/smartcamper_fuel) unter Anbieter hinterlegbar. Noch kein Live-Abruf.",
         "data": {
           "location_entity": "Standort des Fahrzeugs",
           "radius": "Suchradius (km)",

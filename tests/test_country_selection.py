@@ -36,7 +36,11 @@ class CountryTest(IsolatedAsyncioTestCase):
             for kind, step in (("config","user"),("options","init")):
                 schema = forms[kind]["step"][step]
                 for host in ("onboarding.tankerkoenig.de", "developer.petromap.eu", "mapapump.cz", "www.gov.uk"):
-                    self.assertIn(host, schema["description"])
+                    import ast
+                    tree = ast.parse((ROOT / "config_flow.py").read_text())
+                    links = next(ast.literal_eval(n.value) for n in tree.body
+                                 if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "PROVIDER_LINKS")
+                    self.assertIn(host, schema["description"].format(**links))
                 self.assertIn("petromap_api_key",schema["data"])
         profile = {"provider_modes":["tankerkoenig","petromap"],
                    "tankerkoenig_api_key":"de", "petromap_api_key":"at"}

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Mobile Fuel Stations",
-        "description": "**Travel** · [Get a NaKordoni key](https://nakordoni.eu/en/developers/signup) · [Terms](https://nakordoni.eu/en/p/developer_api_terms)\n\n**Germany** · [Request a Tankerkönig key](https://onboarding.tankerkoenig.de/)\n\n**Austria** · [Set up Petromap v2](https://developer.petromap.eu/get-started) · Check pricing.\n\nFrance and Spain need no key.\n\n**Other destinations** · [Czechia · MapaPump](https://mapapump.cz/api-dokumentace) and [UK · Fuel Finder](https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email). Credentials can be stored in [SmartCamper Fuel](/config/integrations/integration/smartcamper_fuel) under providers. No live retrieval yet.",
+        "description": "**Travel** · [Get a NaKordoni key]({nakordoni_url}) · [Terms]({terms_url})\n\n**Germany** · [Request a Tankerkönig key]({tankerkoenig_url})\n\n**Austria** · [Set up Petromap v2]({petromap_url}) · Check pricing.\n\nFrance and Spain need no key.\n\n**Other destinations** · [Czechia · MapaPump]({mapapump_url}) and [UK · Fuel Finder]({uk_url}). Credentials can be stored in [SmartCamper Fuel](/config/integrations/integration/smartcamper_fuel) under providers. No live retrieval yet.",
         "data": {
           "location_entity": "Vehicle location",
           "radius": "Search radius (km)",
@@ -53,7 +53,7 @@
     "step": {
       "init": {
         "title": "Mobile Fuel Stations options",
-        "description": "**Travel** · [Get a NaKordoni key](https://nakordoni.eu/en/developers/signup) · [Terms](https://nakordoni.eu/en/p/developer_api_terms)\n\n**Germany** · [Request a Tankerkönig key](https://onboarding.tankerkoenig.de/)\n\n**Austria** · [Set up Petromap v2](https://developer.petromap.eu/get-started) · Check pricing.\n\nFrance and Spain need no key.\n\n**Other destinations** · [Czechia · MapaPump](https://mapapump.cz/api-dokumentace) and [UK · Fuel Finder](https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email). Credentials can be stored in [SmartCamper Fuel](/config/integrations/integration/smartcamper_fuel) under providers. No live retrieval yet.",
+        "description": "**Travel** · [Get a NaKordoni key]({nakordoni_url}) · [Terms]({terms_url})\n\n**Germany** · [Request a Tankerkönig key]({tankerkoenig_url})\n\n**Austria** · [Set up Petromap v2]({petromap_url}) · Check pricing.\n\nFrance and Spain need no key.\n\n**Other destinations** · [Czechia · MapaPump]({mapapump_url}) and [UK · Fuel Finder]({uk_url}). Credentials can be stored in [SmartCamper Fuel](/config/integrations/integration/smartcamper_fuel) under providers. No live retrieval yet.",
         "data": {
           "location_entity": "Vehicle location",
           "radius": "Search radius (km)",
