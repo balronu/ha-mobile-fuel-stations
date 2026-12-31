@@ -65,7 +65,7 @@ def test_overview_attributes_keep_existing_fields_and_add_station_entities(monke
         lambda hass, entry, count: ["sensor.vehicle_station_1", "sensor.vehicle_station_2"],
     )
     coordinator = SimpleNamespace(
-        data=[object()],
+        data=[object()], countries={"DE"}, sources={"tankerkoenig":"ok"},
         config={
             "radius": 20,
             "fuel_type": "diesel",
@@ -86,6 +86,8 @@ def test_overview_attributes_keep_existing_fields_and_add_station_entities(monke
 
     attributes = overview.extra_state_attributes
 
+    assert attributes["countries"] == ["DE"]
+    assert attributes["active_sources"] == {"tankerkoenig":"ok"}
     assert attributes["radius"] == 20
     assert attributes["fuel_type"] == "diesel"
     assert attributes["sort_mode"] == "distance"
@@ -157,7 +159,7 @@ def test_station_slot_name_follows_station_without_changing_unique_id():
         (PROVIDER_TANKERKOENIG, "Tankerkönig"),
         (PROVIDER_PETROMAP, "Petromap"),
         (PROVIDER_AUTO, "Mobile Fuel Stations"),
-        (PROVIDER_NAKORDONI, "Nakordoni"),
+        (PROVIDER_NAKORDONI, "Mobile Fuel Stations"),
     ],
 )
 def test_device_manufacturer_follows_mode_without_changing_identifier(

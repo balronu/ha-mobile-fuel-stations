@@ -62,14 +62,16 @@ class SessionWithCloseGuard(FakeSession):
 
 
 def test_legacy_config_defaults_to_tankerkoenig_provider():
-    provider = create_provider(object(), {"api_key": "legacy-secret"})
+    from mobile_fuel_stations.retired import migrate
+    data, _ = migrate({"api_key":"legacy-secret"}, {})
+    provider = create_provider(object(), {**data, "provider_mode":"tankerkoenig"})
 
     assert isinstance(provider, TankerkoenigProvider)
 
 
 def test_explicit_tankerkoenig_mode_uses_same_provider():
     provider = create_provider(
-        object(), {"api_key": "secret", CONF_PROVIDER_MODE: PROVIDER_TANKERKOENIG}
+        object(), {"tankerkoenig_api_key": "secret", CONF_PROVIDER_MODE: PROVIDER_TANKERKOENIG}
     )
 
     assert isinstance(provider, TankerkoenigProvider)
@@ -114,7 +116,7 @@ def test_petromap_construction_injects_shared_session_without_io_or_close():
 
 def test_petromap_mode_uses_enabled_provider_without_network_at_construction():
     session = FakeSession()
-    provider = create_provider(session, {"api_key": "secret", CONF_PROVIDER_MODE: "petromap"})
+    provider = create_provider(session, {"petromap_api_key": "secret", CONF_PROVIDER_MODE: "petromap"})
     assert isinstance(provider, PetromapProvider)
     assert provider._session is session
     assert provider._api_key == "secret"

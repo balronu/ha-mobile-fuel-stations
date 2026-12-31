@@ -56,7 +56,8 @@ class Session:
         self.response = response
         self.calls = []
 
-    def get(self, url, *, params, headers, timeout):
+    def get(self, url, *, params, headers, timeout, allow_redirects):
+        assert allow_redirects is False
         self.calls.append((url, params, headers, timeout))
         return RequestContextManager(self.response)
 

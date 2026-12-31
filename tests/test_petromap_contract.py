@@ -370,7 +370,7 @@ def test_transport_allows_optional_headers_to_be_missing_or_invalid():
 def test_registry_enables_petromap_without_network_at_construction():
     session = _FakeSession()
     provider = create_provider(
-        session, {"provider_mode": "petromap", "api_key": "dummy"}
+        session, {"provider_mode": "petromap", "petromap_api_key": "dummy"}
     )
 
     assert isinstance(provider, PetromapProvider)
