@@ -28,6 +28,7 @@ from .const import (
     CONF_TANKERKOENIG_API_KEY,
     DOMAIN,
     FRONTEND_URL,
+    FRONTEND_VERSION,
     DEFAULT_FUEL_TYPE,
     FUEL_TYPES,
     PROVIDER_AUTO,
@@ -94,7 +95,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             [StaticPathConfig(f"/{DOMAIN}", str(_FRONTEND_DIR), False)]
         )
         add_extra_js_url(hass, FRONTEND_URL)
-        add_extra_js_url(hass, f"/{DOMAIN}/europe-card.js?v=1.0.0a1")
+        add_extra_js_url(hass, f"/{DOMAIN}/europe-card.js?v={FRONTEND_VERSION}")
         domain_data["frontend_registered"] = True
     if not domain_data.get("fetch_services_registered") and hasattr(hass, "services"):
         hass.services.async_register(

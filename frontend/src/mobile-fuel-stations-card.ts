@@ -1,6 +1,6 @@
 import { LitElement, css, html, nothing } from "lit";
 
-export const FRONTEND_BUILD_VERSION = "0.8.9";
+export const FRONTEND_BUILD_VERSION = "1.0.0";
 
 type HassState = {
   state: string;
